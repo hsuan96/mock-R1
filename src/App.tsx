@@ -1,9 +1,45 @@
-import { BrowserRouter } from 'react-router-dom'
+import { BrowserRouter, Redirect, Route, Switch } from 'react-router-dom'
+import { AppLayout } from './components'
+import { EdgeDetailTabKey, RoutePath } from './constants'
+import { Dashboard } from './pages/Dashboard'
+import CreateEdge from './pages/Edge/CreateEdge'
+import EdgeDetailsPage from './pages/Edge/EdgeDetails'
+import { EdgeList } from './pages/Edge/EdgeList'
+import EditEdge from './pages/Edge/EditEdge'
+
+export function AppRoutes() {
+  return (
+    <AppLayout>
+      <Switch>
+        <Route exact path={RoutePath.ROOT}>
+          <Redirect to={RoutePath.EDGES} />
+        </Route>
+        <Route exact path={RoutePath.DASHBOARD} component={Dashboard} />
+        <Route exact path={RoutePath.EDGES} component={EdgeList} />
+        <Route exact path={RoutePath.EDGE_CREATE} component={CreateEdge} />
+        <Route exact path={RoutePath.EDGE_UPDATE} component={EditEdge} />
+        <Route
+          exact
+          path={RoutePath.EDGE_DETAILS}
+          render={({ match }) => (
+            <Redirect
+              to={`/edges/${match.params.edgeId}/details/${EdgeDetailTabKey.OVERVIEW}`}
+            />
+          )}
+        />
+        <Route exact path={RoutePath.EDGE_DETAILS_TAB} component={EdgeDetailsPage} />
+        <Route>
+          <Redirect to={RoutePath.EDGES} />
+        </Route>
+      </Switch>
+    </AppLayout>
+  )
+}
 
 function App() {
   return (
     <BrowserRouter>
-      <div>Mock R1</div>
+      <AppRoutes />
     </BrowserRouter>
   )
 }
