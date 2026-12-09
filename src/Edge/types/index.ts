@@ -1,3 +1,8 @@
+export interface PageResult<T> {
+  list: T[];
+  total: number;
+}
+
 export enum Venue {
   Taipei = 'Taipei',
   Taichung = 'Taichung',
