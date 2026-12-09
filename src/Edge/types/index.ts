@@ -24,10 +24,19 @@ export enum EdgeLagStatus {
 export interface Edge {
   edgeId: string
   venue: Venue
+  cluster?: string
   name: string
   serialNumber: number
   description: string
   status: EdgeStatus
+}
+
+export interface EdgeFormValues {
+  venue: Venue
+  cluster?: string
+  name: string
+  serialNumber: string
+  description?: string
 }
 
 export interface EdgeLag {

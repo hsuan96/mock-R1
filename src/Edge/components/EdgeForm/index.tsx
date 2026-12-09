@@ -1,5 +1,2 @@
-export function EdgeForm() {
-  return <div>EdgeForm</div>
-}
-
-export default EdgeForm
+export { EdgeForm, default } from './EdgeForm'
+export type { EdgeFormProps } from './EdgeForm'
