@@ -24,7 +24,7 @@ const ButtonGroup = styled.div`
 `
 
 const VENUE_OPTIONS = Object.values(Venue)
-const SERIAL_NUMBER_PATTERN = /^\d{8}$/
+const SERIAL_NUMBER_PATTERN = /^\d{6}$/
 
 export function EdgeForm({
   initialValues,
@@ -102,13 +102,13 @@ export function EdgeForm({
             { required: true, message: 'please enter Serial Number' },
             {
               pattern: SERIAL_NUMBER_PATTERN,
-              message: 'Serial Number must be 8 digits',
+              message: 'Serial Number must be 6 digits',
             },
           ]}
         >
           <Input
-            placeholder="Enter 8-digit Serial Number"
-            maxLength={8}
+            placeholder="Enter 6-digit Serial Number"
+            maxLength={6}
             disabled={isEdit}
           />
         </Form.Item>

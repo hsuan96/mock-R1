@@ -54,3 +54,12 @@ export interface EdgeLag {
   macAddress: string
   ipAddress: string
 }
+
+export interface EdgeLagFormValues {
+  name: string
+  description?: string
+  portType: EdgePortType
+  status: EdgeLagStatus
+  macAddress: string
+  ipAddress: string
+}

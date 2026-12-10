@@ -1,7 +1,8 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { message } from 'antd'
 import { MemoryRouter, Route } from 'react-router-dom'
 import { RoutePath } from '../../../constants'
+import { renderWithStore } from '../../../test-utils/renderWithStore'
 import { CreateEdge } from './CreateEdge'
 
 describe('CreateEdge', () => {
@@ -10,7 +11,7 @@ describe('CreateEdge', () => {
   })
 
   it('renders breadcrumb and Add RUCKUS Edge heading', () => {
-    render(
+    renderWithStore(
       <MemoryRouter initialEntries={[RoutePath.EDGE_CREATE]}>
         <CreateEdge />
       </MemoryRouter>
@@ -26,7 +27,7 @@ describe('CreateEdge', () => {
   })
 
   it('navigates back to /edges when Cancel is clicked', () => {
-    render(
+    renderWithStore(
       <MemoryRouter initialEntries={[RoutePath.EDGE_CREATE]}>
         <Route exact path={RoutePath.EDGE_CREATE} component={CreateEdge} />
         <Route exact path={RoutePath.EDGES}>
@@ -39,12 +40,12 @@ describe('CreateEdge', () => {
     expect(screen.getByText('Edge List Page')).toBeInTheDocument()
   })
 
-  it('shows success message and navigates to /edges after valid submission', async () => {
+  it('creates edge via edgeApi, shows success message, and navigates to /edges', async () => {
     const successSpy = jest
       .spyOn(message, 'success')
       .mockImplementation(jest.fn())
 
-    render(
+    renderWithStore(
       <MemoryRouter initialEntries={[RoutePath.EDGE_CREATE]}>
         <Route exact path={RoutePath.EDGE_CREATE} component={CreateEdge} />
         <Route exact path={RoutePath.EDGES}>
@@ -59,8 +60,8 @@ describe('CreateEdge', () => {
     fireEvent.change(screen.getByPlaceholderText('Enter RUCKUS Edge Name'), {
       target: { value: 'Ruckus Edge144' },
     })
-    fireEvent.change(screen.getByPlaceholderText('Enter 8-digit Serial Number'), {
-      target: { value: '12345678' },
+    fireEvent.change(screen.getByPlaceholderText('Enter 6-digit Serial Number'), {
+      target: { value: '123456' },
     })
 
     fireEvent.click(screen.getByRole('button', { name: 'Add' }))

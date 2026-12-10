@@ -86,7 +86,7 @@ export function EdgeTable({
   }
 
   const handleDeleteClick = () => {
-    if (selectedRecords.length <= 1) {
+    if (selectedRecords.length === 0) {
       return
     }
     setIsDeleteModalVisible(true)
@@ -151,15 +151,13 @@ export function EdgeTable({
               Edit
             </ActionButton>
           )}
-          {selectedRecords.length > 1 && (
-            <ActionButton
-              type="button"
-              $variant="delete"
-              onClick={handleDeleteClick}
-            >
-              Delete
-            </ActionButton>
-          )}
+          <ActionButton
+            type="button"
+            $variant="delete"
+            onClick={handleDeleteClick}
+          >
+            Delete
+          </ActionButton>
         </ActionBar>
       )}
       <Table<Edge>
@@ -183,7 +181,8 @@ export function EdgeTable({
         onCancel={handleCancelDelete}
       >
         <p>
-          Are you sure you want to delete the selected edges (
+          Are you sure you want to delete the selected{' '}
+          {selectedRecords.length === 1 ? 'edge' : 'edges'} (
           {selectedRecords.map((item) => item.name).join(', ')})?
         </p>
       </Modal>

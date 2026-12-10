@@ -1,11 +1,12 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { AppRoutes } from './App'
 import { RoutePath } from './constants'
+import { renderWithStore } from './test-utils/renderWithStore'
 
 describe('AppRoutes', () => {
   it('redirects root path to /edges and displays RUCKUS Edge', () => {
-    render(
+    renderWithStore(
       <MemoryRouter initialEntries={[RoutePath.ROOT]}>
         <AppRoutes />
       </MemoryRouter>
@@ -16,15 +17,15 @@ describe('AppRoutes', () => {
     ).toBeInTheDocument()
   })
 
-  it('redirects /edges/:edgeId/details to default tab', () => {
-    render(
-      <MemoryRouter initialEntries={['/edges/edge-1/details']}>
+  it('redirects /edges/:edgeId/details to default overview tab', async () => {
+    renderWithStore(
+      <MemoryRouter initialEntries={['/edges/edge-001/details']}>
         <AppRoutes />
       </MemoryRouter>
     )
 
     expect(
-      screen.getByRole('heading', { name: 'Edge Details' })
+      await screen.findByRole('heading', { name: 'Taipei-Edge-001' })
     ).toBeInTheDocument()
   })
 })

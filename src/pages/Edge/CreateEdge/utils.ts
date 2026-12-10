@@ -1,8 +1,8 @@
-import { type Edge, type EdgeFormValues, EdgeStatus } from '../../../Edge/types'
+import { type Edge, type EdgeFormValues } from '../../../Edge/types'
 
 export const buildCreateEdgePayload = (
   values: EdgeFormValues
-): Omit<Edge, 'edgeId'> => {
+): Omit<Edge, 'edgeId' | 'status'> => {
   const trimmedCluster = values.cluster?.trim()
   return {
     venue: values.venue,
@@ -10,6 +10,5 @@ export const buildCreateEdgePayload = (
     name: values.name.trim(),
     serialNumber: Number(values.serialNumber),
     description: values.description?.trim() ?? '',
-    status: EdgeStatus.UNKNOWN,
   }
 }

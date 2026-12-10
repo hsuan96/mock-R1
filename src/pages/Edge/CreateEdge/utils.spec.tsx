@@ -1,4 +1,4 @@
-import { EdgeStatus, Venue } from '../../../Edge/types'
+import { Venue } from '../../../Edge/types'
 import { buildCreateEdgePayload } from './utils'
 
 describe('CreateEdge utils', () => {
@@ -7,7 +7,7 @@ describe('CreateEdge utils', () => {
       venue: Venue.Taipei,
       cluster: '  Cluster-01  ',
       name: '  Ruckus Edge144  ',
-      serialNumber: '12345678',
+      serialNumber: '123456',
       description: '  Test device  ',
     })
 
@@ -15,9 +15,8 @@ describe('CreateEdge utils', () => {
       venue: Venue.Taipei,
       cluster: 'Cluster-01',
       name: 'Ruckus Edge144',
-      serialNumber: 12345678,
+      serialNumber: 123456,
       description: 'Test device',
-      status: EdgeStatus.UNKNOWN,
     })
   })
 
@@ -26,15 +25,14 @@ describe('CreateEdge utils', () => {
       venue: Venue.Taichung,
       cluster: '   ',
       name: 'Edge-TC',
-      serialNumber: '87654321',
+      serialNumber: '654321',
     })
 
     expect(payload).toEqual({
       venue: Venue.Taichung,
       name: 'Edge-TC',
-      serialNumber: 87654321,
+      serialNumber: 654321,
       description: '',
-      status: EdgeStatus.UNKNOWN,
     })
   })
 })

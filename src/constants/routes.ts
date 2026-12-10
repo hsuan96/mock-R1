@@ -14,6 +14,13 @@ export enum EdgeDetailTabKey {
   CONFIGURATION = 'configuration',
 }
 
+export enum EdgeOverviewSubTabKey {
+  MONITOR = 'monitor',
+  PORTS = 'ports',
+  LAGS = 'lags',
+  SUB_INTERFACES = 'sub-interfaces',
+}
+
 export enum MenuKey {
   DASHBOARD = 'dashboard',
   EDGES = 'edges',

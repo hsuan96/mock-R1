@@ -1,5 +1,2 @@
-export function OverviewTab() {
-  return <div>OverviewTab</div>
-}
-
-export default OverviewTab
+export { OverviewTab, default } from './OverviewTab'
+export type { OverviewTabProps } from './OverviewTab'

@@ -1,11 +1,16 @@
 import { useMemo, useState } from 'react'
-import { Button, Typography } from 'antd'
+import { Button, message, Typography } from 'antd'
 import { useHistory } from 'react-router-dom'
 import styled from 'styled-components'
 import { PageBreadcrumb } from '../../../components'
 import { RoutePath } from '../../../constants'
 import { EdgeTable } from '../../../Edge/components/EdgeTable'
-import { type Edge, EdgeStatus, Venue } from '../../../Edge/types'
+import {
+  useDeleteEdgeMutation,
+  useGetEdgeListQuery,
+} from '../../../Edge/services'
+import { type Edge, Venue } from '../../../Edge/types'
+import { getApiErrorMessage } from '../../../Edge/utils'
 import { EdgeFilterBar } from './components'
 
 const { Title } = Typography
@@ -19,33 +24,6 @@ const BREADCRUMB_ITEMS = [
   {
     key: RoutePath.EDGES,
     label: 'RUCKUS Edge',
-  },
-]
-
-const MOCK_EDGES: Edge[] = [
-  {
-    edgeId: 'edge-1',
-    name: 'Ruckus Edge144_1',
-    venue: Venue.Taipei,
-    serialNumber: 392238000346,
-    description: 'Taipei primary edge',
-    status: EdgeStatus.UP,
-  },
-  {
-    edgeId: 'edge-2',
-    name: 'vSE_905_upgrade',
-    venue: Venue.Taichung,
-    serialNumber: 392238000905,
-    description: 'Taichung edge node',
-    status: EdgeStatus.DOWN,
-  },
-  {
-    edgeId: 'edge-3',
-    name: 'Edge_KHH_01',
-    venue: Venue.KaohSiung,
-    serialNumber: 392238001024,
-    description: 'Kaohsiung edge node',
-    status: EdgeStatus.UNKNOWN,
   },
 ]
 
@@ -67,6 +45,9 @@ export function EdgeList({ onSearch, onVenueChange }: EdgeListProps) {
   const [searchText, setSearchText] = useState('')
   const [selectedVenue, setSelectedVenue] = useState<Venue | undefined>(undefined)
 
+  const { data, isLoading } = useGetEdgeListQuery()
+  const [deleteEdge, { isLoading: isDeleting }] = useDeleteEdgeMutation()
+
   const handleSearchChange = (value: string) => {
     setSearchText(value)
     if (onSearch) {
@@ -81,9 +62,20 @@ export function EdgeList({ onSearch, onVenueChange }: EdgeListProps) {
     }
   }
 
+  const handleDelete = async (records: Edge[]) => {
+    try {
+      const ids = records.map((item) => item.edgeId)
+      await deleteEdge(ids).unwrap()
+      message.success('RUCKUS Edge deleted successfully')
+    } catch (error) {
+      message.error(getApiErrorMessage(error, 'Failed to delete RUCKUS Edge'))
+    }
+  }
+
   const filteredEdges = useMemo(() => {
+    const edges = data?.list ?? []
     const normalizedSearch = searchText.trim().toLowerCase()
-    return MOCK_EDGES.filter((edge) => {
+    return edges.filter((edge) => {
       const matchesSearch =
         !normalizedSearch ||
         edge.name.toLowerCase().includes(normalizedSearch) ||
@@ -91,7 +83,7 @@ export function EdgeList({ onSearch, onVenueChange }: EdgeListProps) {
       const matchesVenue = !selectedVenue || edge.venue === selectedVenue
       return matchesSearch && matchesVenue
     })
-  }, [searchText, selectedVenue])
+  }, [data, searchText, selectedVenue])
 
   return (
     <div>
@@ -111,7 +103,11 @@ export function EdgeList({ onSearch, onVenueChange }: EdgeListProps) {
         onSearchChange={handleSearchChange}
         onVenueChange={handleVenueChange}
       />
-      <EdgeTable dataSource={filteredEdges} />
+      <EdgeTable
+        dataSource={filteredEdges}
+        loading={isLoading || isDeleting}
+        onDelete={handleDelete}
+      />
     </div>
   )
 }

@@ -1,0 +1,56 @@
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { message } from 'antd'
+import { MemoryRouter, Route } from 'react-router-dom'
+import { RoutePath } from '../../../constants'
+import { renderWithStore } from '../../../test-utils/renderWithStore'
+import { EditEdge } from './EditEdge'
+
+describe('EditEdge', () => {
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+
+  it('loads existing edge data, disables Serial Number, and saves updates', async () => {
+    const successSpy = jest
+      .spyOn(message, 'success')
+      .mockImplementation(jest.fn())
+
+    renderWithStore(
+      <MemoryRouter initialEntries={['/edge/edge-001/update']}>
+        <Route exact path={RoutePath.EDGE_UPDATE} component={EditEdge} />
+        <Route exact path={RoutePath.EDGES}>
+          <div>Edge List Page</div>
+        </Route>
+      </MemoryRouter>
+    )
+
+    expect(
+      screen.getByRole('heading', { name: 'Edit RUCKUS Edge' })
+    ).toBeInTheDocument()
+
+    const nameInput = await screen.findByDisplayValue('Taipei-Edge-001')
+    const serialInput = screen.getByPlaceholderText('Enter 6-digit Serial Number')
+    expect(serialInput).toBeDisabled()
+    expect(serialInput).toHaveValue('100001')
+
+    fireEvent.change(nameInput, { target: { value: 'Taipei-Edge-Updated' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+    await waitFor(() => {
+      expect(successSpy).toHaveBeenCalledWith(
+        'RUCKUS Edge updated successfully'
+      )
+      expect(screen.getByText('Edge List Page')).toBeInTheDocument()
+    })
+  })
+
+  it('shows 404 result when edge is not found', async () => {
+    renderWithStore(
+      <MemoryRouter initialEntries={['/edge/non-existent/update']}>
+        <Route exact path={RoutePath.EDGE_UPDATE} component={EditEdge} />
+      </MemoryRouter>
+    )
+
+    expect(await screen.findByText('Edge not found')).toBeInTheDocument()
+  })
+})

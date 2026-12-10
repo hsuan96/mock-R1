@@ -3,9 +3,9 @@ import { AppLayout } from './components'
 import { EdgeDetailTabKey, RoutePath } from './constants'
 import { Dashboard } from './pages/Dashboard'
 import { CreateEdge } from './pages/Edge/CreateEdge'
-import EdgeDetailsPage from './pages/Edge/EdgeDetails'
+import { EdgeDetailsPage } from './pages/Edge/EdgeDetails'
 import { EdgeList } from './pages/Edge/EdgeList'
-import EditEdge from './pages/Edge/EditEdge'
+import { EditEdge } from './pages/Edge/EditEdge'
 
 export function AppRoutes() {
   return (

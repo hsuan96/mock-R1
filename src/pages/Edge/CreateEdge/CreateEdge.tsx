@@ -1,11 +1,12 @@
-import { useState } from 'react'
 import { message, Typography } from 'antd'
 import { useHistory } from 'react-router-dom'
 import styled from 'styled-components'
 import { PageBreadcrumb } from '../../../components'
 import { RoutePath } from '../../../constants'
 import { EdgeForm } from '../../../Edge/components/EdgeForm'
+import { useCreateEdgeMutation } from '../../../Edge/services'
 import { type EdgeFormValues } from '../../../Edge/types'
+import { getApiErrorMessage } from '../../../Edge/utils'
 import { buildCreateEdgePayload } from './utils'
 
 const { Title } = Typography
@@ -30,18 +31,16 @@ const PageTitle = styled(Title)`
 
 export function CreateEdge() {
   const history = useHistory()
-  const [submitting, setSubmitting] = useState(false)
+  const [createEdge, { isLoading }] = useCreateEdgeMutation()
 
   const handleSubmit = async (values: EdgeFormValues) => {
-    setSubmitting(true)
     try {
-      buildCreateEdgePayload(values)
+      const payload = buildCreateEdgePayload(values)
+      await createEdge(payload).unwrap()
       message.success('RUCKUS Edge created successfully')
       history.push(RoutePath.EDGES)
-    } catch {
-      message.error('Failed to create RUCKUS Edge')
-    } finally {
-      setSubmitting(false)
+    } catch (error) {
+      message.error(getApiErrorMessage(error, 'Failed to create RUCKUS Edge'))
     }
   }
 
@@ -55,7 +54,7 @@ export function CreateEdge() {
       <PageTitle level={2}>Add RUCKUS Edge</PageTitle>
       <EdgeForm
         submitText="Add"
-        loading={submitting}
+        loading={isLoading}
         onSubmit={handleSubmit}
         onCancel={handleCancel}
       />
