@@ -1,6 +1,9 @@
 import { EdgeStatus, Venue } from '../../../Edge/types'
 import { buildCreateEdgePayload } from './utils'
 
+// Note: [convention] 通常是會把 function name放進describe
+// until test file 常常會看到一個function一個describe
+// 或是多個相關的放進同一個describe
 describe('CreateEdge utils', () => {
   it('builds Edge creation payload with trimmed strings and numeric serialNumber', () => {
     const payload = buildCreateEdgePayload({

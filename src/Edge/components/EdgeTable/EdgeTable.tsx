@@ -56,7 +56,7 @@ const ActionButton = styled.button<{ $variant: 'edit' | 'delete' }>`
     text-decoration: underline;
   }
 `
-
+// Note: props 有值得討論的空間
 export function EdgeTable({
   dataSource,
   loading = false,

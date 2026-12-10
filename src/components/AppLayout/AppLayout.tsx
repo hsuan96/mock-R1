@@ -29,6 +29,7 @@ const NAV_ITEMS: NavMenuItem[] = [
   },
 ]
 
+// Note: [convention] 應該放在components.tsx
 const RootLayout = styled(Layout)`
   min-height: 100vh;
 `
@@ -53,6 +54,7 @@ const getSelectedMenuKey = (pathname: string): MenuKey => {
 }
 
 export function AppLayout({ children }: AppLayoutProps) {
+  // Note: [convention] boolean state 的命名常常會用 isCollapsed
   const [collapsed, setCollapsed] = useState(false)
   const { pathname } = useLocation()
   const selectedKey = getSelectedMenuKey(pathname)
