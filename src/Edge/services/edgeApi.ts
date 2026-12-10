@@ -1,19 +1,25 @@
 import { createApi, fakeBaseQuery } from '@reduxjs/toolkit/query/react';
-import { type PageResult, type Edge, Venue, EdgeStatus } from '../types'
+import { type PageResult, type Edge, Venue, EdgeStatus, type EdgeLag, EdgePortType, EdgeLagStatus } from '../types'
 import edgesMockData from './mock/edge.json'
+import lagMockData from './mock/lags.json'
 
-let mockEdgeList = [...edgesMockData.data]
+let mockEdgeList = [...edgesMockData.data] as Edge[]
+let mockLagList = [...lagMockData.data] as EdgeLag[]
 let tempIndex = 0
 const venues = [
   Venue.Taipei,
   Venue.Taichung,
   Venue.KaohSiung
 ]
+const portTypes = [
+  EdgePortType.LAN,
+  EdgePortType.WAN
+]
 
 export const edgeApi = createApi({
   reducerPath: 'edgeApi',
   baseQuery: fakeBaseQuery(),
-  tagTypes: ['Edge'],
+  tagTypes: ['Edge', 'EdgeLag'],
   endpoints: (builder) => ({
     getEdgeList: builder.query<PageResult<Edge>, void>({
       async queryFn() {
@@ -27,17 +33,17 @@ export const edgeApi = createApi({
       providesTags: ['Edge'],
     }),
     getEdge: builder.query<Edge, string>({
-      async queryFn(id) {
-        const edge = mockEdgeList.find((edge) => edge.edgeId === id)
-        
+      async queryFn(edgeId) {
+        const edge = mockEdgeList.find((edge) => edge.edgeId === edgeId)
+
         if (!edge) {
-          console.log('api error', edge)
           return {
             error: {
               status: 404,
               data: { message: 'Edge not found' },
             }
-        }}
+          }
+        }
 
         return { data: edge as Edge }
       },
@@ -51,7 +57,8 @@ export const edgeApi = createApi({
               status: 400,
               data: { message: 'Bad Request' },
             }
-        }}
+          }
+        }
 
         mockEdgeList = [
           ...mockEdgeList,
@@ -66,31 +73,145 @@ export const edgeApi = createApi({
 
         return { data: { success: true } }
       },
+      invalidatesTags: ['Edge']
     }),
     updateEdge: builder.mutation<{ success: boolean }, Omit<Edge, 'status'>>({
       async queryFn(params) {
-        if (!params.edgeId || !venues.includes(params.venue)) {
+        if (!params.edgeId) {
           return {
             error: {
               status: 404,
               data: { message: 'Edge not found' },
             }
-        }}
+          }
+        }
 
-        mockEdgeList = mockEdgeList.map((item) =>
-          item.edgeId === params.edgeId
-            ? { ...item, ...params }
-            : item
-        )
+        if (!venues.includes(params.venue)) {
+          return {
+            error: {
+              status: 400,
+              data: { message: 'Bad Request' },
+            }
+          }
+        }
+
+        mockEdgeList = mockEdgeList.map((edge) => {
+          if (edge.edgeId !== params.edgeId) return edge
+          return {
+            edgeId: edge.edgeId,
+            status: edge.status,
+            name: params.name ?? edge.name,
+            venue: params.venue ?? edge.venue,
+            cluster: params.cluster ?? edge.cluster,
+            serialNumber: params.serialNumber ?? edge.serialNumber,
+            description: params.description ?? edge.description,
+          }
+        })
         return { data: { success: true } }
       },
+      invalidatesTags: ['Edge']
     }),
-    delelteEdge: builder.mutation<{ success: boolean }, string[]>({
-      async queryFn(ids) {
-        mockEdgeList = mockEdgeList.filter((edge) => !ids.includes(edge.edgeId))
+    delelteEdges: builder.mutation<{ success: boolean }, string[]>({
+      async queryFn(edgeIds) {
+        mockEdgeList = mockEdgeList.filter((edge) => !edgeIds.includes(edge.edgeId))
         return { data: { success: true } };
       },
-    })
+      invalidatesTags: ['Edge']
+    }),
+    getLagList: builder.query<PageResult<EdgeLag>, string>({
+      async queryFn(edgeId) {
+        const edge = mockEdgeList.find((edge) => edge.edgeId === edgeId)
+
+        if (!edge) {
+          console.log('api error', edge)
+          return {
+            error: {
+              status: 404,
+              data: { message: 'Edge not found' },
+            }
+          }
+        }
+
+        const lags = mockLagList.filter((lag) => lag.edgeId === edgeId)
+        return {
+          data: {
+            list: lags,
+            total: lags.length
+          }
+        }
+      },
+      providesTags: ['EdgeLag'],
+    }),
+    createLag: builder.mutation<{ success: boolean }, Omit<EdgeLag, 'lagId' | 'status'>>({
+      async queryFn(params) {
+        if (!params || !params.edgeId || !portTypes.includes(params.portType)) {
+          return {
+            error: {
+              status: 400,
+              data: { message: 'Bad Request' },
+            }
+          }
+        }
+
+        mockLagList = [
+          ...mockLagList,
+          {
+            ...params,
+            lagId: tempIndex.toString(),
+            status: EdgeLagStatus.UP
+          }
+        ]
+
+        tempIndex++
+
+        return { data: { success: true } }
+      },
+      invalidatesTags: ['EdgeLag']
+    }),
+    updateLag: builder.mutation<{ success: boolean }, Omit<EdgeLag, 'edgeId' | 'status'>>({
+      async queryFn(params) {
+        if (!params.lagId) {
+          return {
+            error: {
+              status: 404,
+              data: { message: 'Lag not found' },
+            }
+          }
+        }
+
+        if (!portTypes.includes(params.portType)) {
+          return {
+            error: {
+              status: 400,
+              data: { message: 'Bad Request' },
+            }
+          }
+        }
+
+        mockLagList = mockLagList.map((lag) => {
+          if (lag.lagId !== params.lagId) return lag
+          return {
+            edgeId: lag.edgeId,
+            lagId: lag.lagId,
+            status: lag.status,
+            name: params.name ?? lag.name,
+            description: params.description ?? lag.description,
+            portType: params.portType ?? lag.portType,
+            macAddress: params.macAddress ?? lag.macAddress,
+            ipAddress: params.ipAddress ?? lag.ipAddress
+          }
+        })
+        return { data: { success: true } }
+      },
+      invalidatesTags: ['EdgeLag']
+    }),
+    delelteLags: builder.mutation<{ success: boolean }, string[]>({
+      async queryFn(lagIds) {
+        mockLagList = mockLagList.filter((lag) => !lagIds.includes(lag.lagId))
+        return { data: { success: true } };
+      },
+      invalidatesTags: ['EdgeLag']
+    }),
   }),
 });
 
@@ -101,5 +222,9 @@ export const {
   useLazyGetEdgeListQuery,
   useCreateEdgeMutation,
   useUpdateEdgeMutation,
-  useDelelteEdgeMutation
+  useDelelteEdgesMutation,
+  useGetLagListQuery,
+  useCreateLagMutation,
+  useUpdateLagMutation,
+  useDelelteLagsMutation
 } = edgeApi;
