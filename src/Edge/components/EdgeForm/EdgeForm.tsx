@@ -12,6 +12,7 @@ export interface EdgeFormProps {
   onCancel: () => void
 }
 
+// Note: [convention] 放 components.tsx
 const FormContainer = styled.div`
   max-width: 480px;
 `
@@ -28,8 +29,8 @@ const SERIAL_NUMBER_PATTERN = /^\d{6}$/
 
 export function EdgeForm({
   initialValues,
-  isEdit = false,
-  submitText = 'Add',
+  isEdit = false, // Note: isEdit 可以從 initialValus 推導出來
+  submitText = 'Add', // submitText 是 Add/Update 也可以從 initialValus 推導出來
   loading = false,
   onSubmit,
   onCancel,

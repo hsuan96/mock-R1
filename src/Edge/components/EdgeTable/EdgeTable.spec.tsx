@@ -99,3 +99,5 @@ describe('EdgeTable', () => {
     ).toBeInTheDocument()
   })
 })
+
+// Note: 建議加上點擊 confirm / cancel 之後 modal有沒有不見，confirm 之後有沒有呼叫 api 之類的
