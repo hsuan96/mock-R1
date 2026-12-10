@@ -25,7 +25,7 @@ describe('EdgeDetailsPage', () => {
     expect(
       screen.getByRole('button', { name: 'Configure' })
     ).toBeInTheDocument()
-    expect(screen.getByText('LAG2')).toBeInTheDocument()
+    expect(await screen.findByText('WAN-LAG-02')).toBeInTheDocument()
   })
 
   it('shows Coming Soon... when switching to Management tab', async () => {

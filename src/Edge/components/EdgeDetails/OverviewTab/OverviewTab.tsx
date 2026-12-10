@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import {
   Button,
   Card,
@@ -12,11 +12,13 @@ import {
 import styled from 'styled-components'
 import { EdgeOverviewSubTabKey } from '../../../../constants'
 import {
-  type EdgeLag,
-  type EdgeLagFormValues,
-  EdgeLagStatus,
-  EdgePortType,
-} from '../../../types'
+  useCreateLagMutation,
+  useDeleteLagsMutation,
+  useGetLagListQuery,
+  useUpdateLagMutation,
+} from '../../../services'
+import { type EdgeLag, type EdgeLagFormValues } from '../../../types'
+import { getApiErrorMessage } from '../../../utils'
 import { EdgeLagDrawer } from '../../EdgeLagDrawer'
 import { EdgeLagTable } from '../../EdgeLagTable'
 
@@ -71,27 +73,14 @@ const ComingSoonWrapper = styled.div`
   color: rgba(0, 0, 0, 0.45);
 `
 
-const createMockLags = (edgeId: string): EdgeLag[] => [
-  {
-    edgeId,
-    lagId: 'lag-1',
-    name: 'LAG2',
-    description: 'Primary uplink LAG',
-    portType: EdgePortType.LAN,
-    status: EdgeLagStatus.UP,
-    macAddress: '80:bc:37:22:7b:c1',
-    ipAddress: '192.168.151.160/24',
-  },
-]
-
 export function OverviewTab({ edgeId, onAddLag }: OverviewTabProps) {
-  const [lags, setLags] = useState<EdgeLag[]>(() => createMockLags(edgeId))
   const [drawerVisible, setDrawerVisible] = useState(false)
   const [editingLag, setEditingLag] = useState<EdgeLag | undefined>(undefined)
 
-  useEffect(() => {
-    setLags(createMockLags(edgeId))
-  }, [edgeId])
+  const { data, isLoading } = useGetLagListQuery(edgeId, { skip: !edgeId })
+  const [createLag, { isLoading: isCreating }] = useCreateLagMutation()
+  const [updateLag, { isLoading: isUpdating }] = useUpdateLagMutation()
+  const [deleteLags, { isLoading: isDeleting }] = useDeleteLagsMutation()
 
   const handleOpenAddLag = () => {
     setEditingLag(undefined)
@@ -114,45 +103,42 @@ export function OverviewTab({ edgeId, onAddLag }: OverviewTabProps) {
   const handleSaveLag = async (values: EdgeLagFormValues) => {
     const trimmedDescription = values.description?.trim() ?? ''
 
-    if (editingLag) {
-      setLags((prev) =>
-        prev.map((item) =>
-          item.lagId === editingLag.lagId
-            ? {
-                ...item,
-                name: values.name.trim(),
-                description: trimmedDescription,
-                portType: values.portType,
-                status: values.status,
-                macAddress: values.macAddress.trim(),
-                ipAddress: values.ipAddress.trim(),
-              }
-            : item
-        )
-      )
-      message.success('LAG updated successfully')
-    } else {
-      const newLag: EdgeLag = {
-        edgeId,
-        lagId: `lag-${Date.now()}`,
-        name: values.name.trim(),
-        description: trimmedDescription,
-        portType: values.portType,
-        status: values.status,
-        macAddress: values.macAddress.trim(),
-        ipAddress: values.ipAddress.trim(),
+    try {
+      if (editingLag) {
+        await updateLag({
+          lagId: editingLag.lagId,
+          name: values.name.trim(),
+          description: trimmedDescription,
+          portType: values.portType,
+          macAddress: values.macAddress.trim(),
+          ipAddress: values.ipAddress.trim(),
+        }).unwrap()
+        message.success('LAG updated successfully')
+      } else {
+        await createLag({
+          edgeId,
+          name: values.name.trim(),
+          description: trimmedDescription,
+          portType: values.portType,
+          macAddress: values.macAddress.trim(),
+          ipAddress: values.ipAddress.trim(),
+        }).unwrap()
+        message.success('LAG created successfully')
       }
-      setLags((prev) => [...prev, newLag])
-      message.success('LAG created successfully')
+      handleCloseDrawer()
+    } catch (error) {
+      message.error(getApiErrorMessage(error, 'Failed to save LAG'))
     }
-
-    handleCloseDrawer()
   }
 
-  const handleDeleteLags = (records: EdgeLag[]) => {
-    const idsToDelete = records.map((item) => item.lagId)
-    setLags((prev) => prev.filter((item) => !idsToDelete.includes(item.lagId)))
-    message.success('LAG deleted successfully')
+  const handleDeleteLags = async (records: EdgeLag[]) => {
+    try {
+      const idsToDelete = records.map((item) => item.lagId)
+      await deleteLags(idsToDelete).unwrap()
+      message.success('LAG deleted successfully')
+    } catch (error) {
+      message.error(getApiErrorMessage(error, 'Failed to delete LAG'))
+    }
   }
 
   return (
@@ -220,7 +206,8 @@ export function OverviewTab({ edgeId, onAddLag }: OverviewTabProps) {
             </Button>
           </LagHeaderActions>
           <EdgeLagTable
-            dataSource={lags}
+            dataSource={data?.list ?? []}
+            loading={isLoading || isDeleting}
             onEdit={handleOpenEditLag}
             onDelete={handleDeleteLags}
           />
@@ -233,6 +220,7 @@ export function OverviewTab({ edgeId, onAddLag }: OverviewTabProps) {
       <EdgeLagDrawer
         visible={drawerVisible}
         initialValues={editingLag}
+        loading={isCreating || isUpdating}
         onSubmit={handleSaveLag}
         onCancel={handleCloseDrawer}
       />

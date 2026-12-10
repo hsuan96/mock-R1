@@ -1,0 +1,94 @@
+{
+    "data": [
+      {
+        "edgeId": "edge-001",
+        "lagId": "lag-001",
+        "name": "WAN-LAG-01",
+        "description": "Primary WAN connection",
+        "portType": "wan",
+        "status": "up",
+        "macAddress": "00:1A:2B:3C:4D:01",
+        "ipAddress": "192.168.1.1"
+      },
+      {
+        "edgeId": "edge-001",
+        "lagId": "lag-002",
+        "name": "LAN-LAG-01",
+        "description": "Office LAN connection",
+        "portType": "lan",
+        "status": "up",
+        "macAddress": "00:1A:2B:3C:4D:02",
+        "ipAddress": "192.168.1.2"
+      },
+      {
+        "edgeId": "edge-001",
+        "lagId": "lag-003",
+        "name": "WAN-LAG-02",
+        "description": "Backup WAN connection",
+        "portType": "wan",
+        "status": "down",
+        "macAddress": "00:1A:2B:3C:4D:03",
+        "ipAddress": "192.168.1.3"
+      },
+      {
+        "edgeId": "edge-002",
+        "lagId": "lag-004",
+        "name": "WAN-LAG-01",
+        "description": "Primary WAN connection",
+        "portType": "wan",
+        "status": "up",
+        "macAddress": "00:1A:2B:3C:4D:04",
+        "ipAddress": "192.168.2.1"
+      },
+      {
+        "edgeId": "edge-002",
+        "lagId": "lag-005",
+        "name": "LAN-LAG-01",
+        "description": "Office LAN connection",
+        "portType": "lan",
+        "status": "unknown",
+        "macAddress": "00:1A:2B:3C:4D:05",
+        "ipAddress": "192.168.2.2"
+      },
+      {
+        "edgeId": "edge-002",
+        "lagId": "lag-006",
+        "name": "LAN-LAG-02",
+        "description": "Internal network connection",
+        "portType": "lan",
+        "status": "up",
+        "macAddress": "00:1A:2B:3C:4D:06",
+        "ipAddress": "192.168.2.3"
+      },
+      {
+        "edgeId": "edge-003",
+        "lagId": "lag-007",
+        "name": "WAN-LAG-01",
+        "description": "Primary WAN connection",
+        "portType": "wan",
+        "status": "down",
+        "macAddress": "00:1A:2B:3C:4D:07",
+        "ipAddress": "192.168.3.1"
+      },
+      {
+        "edgeId": "edge-003",
+        "lagId": "lag-008",
+        "name": "LAN-LAG-01",
+        "description": "Office LAN connection",
+        "portType": "lan",
+        "status": "up",
+        "macAddress": "00:1A:2B:3C:4D:08",
+        "ipAddress": "192.168.3.2"
+      },
+      {
+        "edgeId": "edge-003",
+        "lagId": "lag-009",
+        "name": "WAN-LAG-02",
+        "description": "Backup WAN connection",
+        "portType": "wan",
+        "status": "unknown",
+        "macAddress": "00:1A:2B:3C:4D:09",
+        "ipAddress": "192.168.3.3"
+      }
+    ]
+  }

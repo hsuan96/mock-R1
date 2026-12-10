@@ -1,5 +1,6 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { message } from 'antd'
+import { renderWithStore } from '../../../../test-utils/renderWithStore'
 import { OverviewTab } from './OverviewTab'
 
 describe('OverviewTab', () => {
@@ -7,19 +8,19 @@ describe('OverviewTab', () => {
     jest.restoreAllMocks()
   })
 
-  it('renders hardcoded metrics and defaults sub-tab to LAGs', () => {
-    render(<OverviewTab edgeId="edge-001" />)
+  it('renders hardcoded metrics and loads LAGs from edgeApi', async () => {
+    renderWithStore(<OverviewTab edgeId="edge-001" />)
 
     expect(screen.getByText('No active alarms')).toBeInTheDocument()
     expect(screen.getByText('Storage Usage')).toBeInTheDocument()
     expect(screen.getByText('Memory Usage')).toBeInTheDocument()
     expect(screen.getByText('CPU Usage')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add LAG' })).toBeInTheDocument()
-    expect(screen.getByText('LAG2')).toBeInTheDocument()
+    expect(await screen.findByText('WAN-LAG-01')).toBeInTheDocument()
   })
 
   it('shows Coming Soon... on non-LAG sub-tabs', () => {
-    render(<OverviewTab edgeId="edge-001" />)
+    renderWithStore(<OverviewTab edgeId="edge-001" />)
 
     fireEvent.click(screen.getByRole('tab', { name: 'Monitor' }))
     expect(screen.getByText('Coming Soon...')).toBeInTheDocument()
@@ -30,15 +31,14 @@ describe('OverviewTab', () => {
       .spyOn(message, 'success')
       .mockImplementation(jest.fn())
 
-    render(<OverviewTab edgeId="edge-001" />)
+    renderWithStore(<OverviewTab edgeId="edge-001" />)
+    expect(await screen.findByText('WAN-LAG-01')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Add LAG' }))
-    expect(
-      screen.getByRole('dialog')
-    ).toBeInTheDocument()
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
 
     fireEvent.change(screen.getByPlaceholderText('Enter LAG Name'), {
-      target: { value: 'LAG3' },
+      target: { value: 'LAG-NEW' },
     })
 
     const comboboxes = screen.getAllByRole('combobox')
@@ -56,7 +56,7 @@ describe('OverviewTab', () => {
 
     await waitFor(() => {
       expect(successSpy).toHaveBeenCalledWith('LAG created successfully')
-      expect(screen.getByText('LAG3')).toBeInTheDocument()
+      expect(screen.getByText('LAG-NEW')).toBeInTheDocument()
     })
   })
 
@@ -65,7 +65,8 @@ describe('OverviewTab', () => {
       .spyOn(message, 'success')
       .mockImplementation(jest.fn())
 
-    render(<OverviewTab edgeId="edge-001" />)
+    renderWithStore(<OverviewTab edgeId="edge-001" />)
+    expect(await screen.findByText('WAN-LAG-01')).toBeInTheDocument()
 
     const checkboxes = screen.getAllByRole('checkbox')
     fireEvent.click(checkboxes[1])
@@ -73,13 +74,13 @@ describe('OverviewTab', () => {
 
     expect(screen.getByText('Edit LAG')).toBeInTheDocument()
     fireEvent.change(screen.getByPlaceholderText('Enter LAG Name'), {
-      target: { value: 'LAG2-Edited' },
+      target: { value: 'WAN-LAG-01-Edited' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
 
     await waitFor(() => {
       expect(successSpy).toHaveBeenCalledWith('LAG updated successfully')
-      expect(screen.getByText('LAG2-Edited')).toBeInTheDocument()
+      expect(screen.getByText('WAN-LAG-01-Edited')).toBeInTheDocument()
     })
   })
 
@@ -88,10 +89,11 @@ describe('OverviewTab', () => {
       .spyOn(message, 'success')
       .mockImplementation(jest.fn())
 
-    render(<OverviewTab edgeId="edge-001" />)
+    renderWithStore(<OverviewTab edgeId="edge-001" />)
+    expect(await screen.findByText('LAN-LAG-01')).toBeInTheDocument()
 
     const checkboxes = screen.getAllByRole('checkbox')
-    fireEvent.click(checkboxes[1])
+    fireEvent.click(checkboxes[2])
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
 
     const modalDeleteButtons = screen.getAllByRole('button', { name: 'Delete' })
@@ -99,7 +101,7 @@ describe('OverviewTab', () => {
 
     await waitFor(() => {
       expect(successSpy).toHaveBeenCalledWith('LAG deleted successfully')
-      expect(screen.queryByText('LAG2')).not.toBeInTheDocument()
+      expect(screen.queryByText('LAN-LAG-01')).not.toBeInTheDocument()
     })
   })
 })
