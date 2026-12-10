@@ -1,6 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { type EdgeLag, EdgeLagStatus, EdgePortType } from '../../types'
-import { EdgeLagTable } from './EdgeLagTable'
+import { EdgeLagTable } from './index'
 
 const MOCK_LAGS: EdgeLag[] = [
   {
@@ -50,27 +50,41 @@ describe('EdgeLagTable', () => {
 
     expect(screen.getByText('1 selected')).toBeInTheDocument()
     const editButton = screen.getByRole('button', { name: 'Edit' })
-    const deleteButton = screen.getByRole('button', { name: 'Delete' })
     expect(editButton).toBeInTheDocument()
-    expect(deleteButton).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument()
 
     fireEvent.click(editButton)
     expect(handleEdit).toHaveBeenCalledWith(MOCK_LAGS[0])
-
-    fireEvent.click(deleteButton)
-    expect(screen.getByText('Confirm Deletion')).toBeInTheDocument()
   })
 
-  it('shows only Delete when multiple rows are selected', () => {
-    render(<EdgeLagTable dataSource={MOCK_LAGS} />)
+  it('closes modal on Cancel and calls onDelete on Confirm', async () => {
+    const handleDelete = jest.fn().mockResolvedValue(undefined)
+    render(<EdgeLagTable dataSource={MOCK_LAGS} onDelete={handleDelete} />)
 
     const checkboxes = screen.getAllByRole('checkbox')
     fireEvent.click(checkboxes[0])
 
     expect(screen.getByText('2 selected')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument()
     expect(
       screen.queryByRole('button', { name: 'Edit' })
     ).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    expect(screen.getByText('Confirm Deletion')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => {
+      expect(screen.queryByText('Confirm Deletion')).not.toBeInTheDocument()
+    })
+    expect(handleDelete).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    const deleteButtons = screen.getAllByRole('button', { name: 'Delete' })
+    fireEvent.click(deleteButtons[deleteButtons.length - 1])
+
+    await waitFor(() => {
+      expect(handleDelete).toHaveBeenCalledWith(MOCK_LAGS)
+      expect(screen.queryByText('Confirm Deletion')).not.toBeInTheDocument()
+    })
   })
 })

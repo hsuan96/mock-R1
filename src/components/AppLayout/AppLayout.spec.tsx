@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { RoutePath } from '../../constants'
-import { AppLayout } from './AppLayout'
+import { AppLayout } from './index'
 
 describe('AppLayout', () => {
   it('renders header, sidebar navigation items, and children', () => {

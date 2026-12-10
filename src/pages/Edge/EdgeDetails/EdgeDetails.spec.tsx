@@ -2,7 +2,7 @@ import { fireEvent, screen } from '@testing-library/react'
 import { MemoryRouter, Route } from 'react-router-dom'
 import { RoutePath } from '../../../constants'
 import { renderWithStore } from '../../../test-utils/renderWithStore'
-import { EdgeDetailsPage } from './EdgeDetails'
+import { EdgeDetailsPage } from './index'
 
 describe('EdgeDetailsPage', () => {
   it('loads edge data via edgeApi and renders OverviewTab', async () => {

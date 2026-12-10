@@ -1,13 +1,18 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter, Route } from 'react-router-dom'
+import { RoutePath } from '../../../constants'
 import { EdgeStatus, Venue } from '../../types'
-import { EdgeForm } from './EdgeForm'
+import { EdgeForm } from './index'
 
 describe('EdgeForm', () => {
   it('shows required validation messages when submitting empty form', async () => {
     const handleSubmit = jest.fn()
-    const handleCancel = jest.fn()
 
-    render(<EdgeForm onSubmit={handleSubmit} onCancel={handleCancel} />)
+    render(
+      <MemoryRouter>
+        <EdgeForm onSubmit={handleSubmit} />
+      </MemoryRouter>
+    )
 
     fireEvent.click(screen.getByRole('button', { name: 'Add' }))
 
@@ -21,48 +26,49 @@ describe('EdgeForm', () => {
     expect(handleSubmit).not.toHaveBeenCalled()
   })
 
-  it('validates 6-digit serial number format', async () => {
+  it('validates 8-digit serial number format', async () => {
     const handleSubmit = jest.fn()
-    const handleCancel = jest.fn()
 
-    render(<EdgeForm onSubmit={handleSubmit} onCancel={handleCancel} />)
+    render(
+      <MemoryRouter>
+        <EdgeForm onSubmit={handleSubmit} />
+      </MemoryRouter>
+    )
 
-    fireEvent.change(screen.getByPlaceholderText('Enter 6-digit Serial Number'), {
+    fireEvent.change(screen.getByPlaceholderText('Enter 8-digit Serial Number'), {
       target: { value: '12345' },
     })
     fireEvent.click(screen.getByRole('button', { name: 'Add' }))
 
     expect(
-      await screen.findByText('Serial Number must be 6 digits')
+      await screen.findByText('Serial Number must be 8 digits')
     ).toBeInTheDocument()
     expect(handleSubmit).not.toHaveBeenCalled()
   })
 
-  it('prefills initialValues and disables Serial Number in edit mode', async () => {
+  it('derives edit mode from initialValues and disables Serial Number', async () => {
     const handleSubmit = jest.fn()
-    const handleCancel = jest.fn()
 
     render(
-      <EdgeForm
-        isEdit
-        submitText="Save"
-        initialValues={{
-          edgeId: 'edge-1',
-          venue: Venue.Taipei,
-          cluster: 'Cluster-A',
-          name: 'Ruckus Edge144',
-          serialNumber: 123456,
-          description: 'Test device',
-          status: EdgeStatus.UP,
-        }}
-        onSubmit={handleSubmit}
-        onCancel={handleCancel}
-      />
+      <MemoryRouter>
+        <EdgeForm
+          initialValues={{
+            edgeId: 'edge-1',
+            venue: Venue.Taipei,
+            cluster: 'Cluster-A',
+            name: 'Ruckus Edge144',
+            serialNumber: 12345678,
+            description: 'Test device',
+            status: EdgeStatus.UP,
+          }}
+          onSubmit={handleSubmit}
+        />
+      </MemoryRouter>
     )
 
-    const serialInput = screen.getByPlaceholderText('Enter 6-digit Serial Number')
+    const serialInput = screen.getByPlaceholderText('Enter 8-digit Serial Number')
     expect(serialInput).toBeDisabled()
-    expect(serialInput).toHaveValue('123456')
+    expect(serialInput).toHaveValue('12345678')
     expect(screen.getByPlaceholderText('Enter RUCKUS Edge Name')).toHaveValue(
       'Ruckus Edge144'
     )
@@ -77,19 +83,27 @@ describe('EdgeForm', () => {
         venue: Venue.Taipei,
         cluster: 'Cluster-A',
         name: 'Ruckus Edge144',
-        serialNumber: '123456',
+        serialNumber: '12345678',
         description: 'Test device',
       })
     })
   })
 
-  it('calls onCancel when Cancel button is clicked', () => {
+  it('navigates to /edges by default when Cancel button is clicked', () => {
     const handleSubmit = jest.fn()
-    const handleCancel = jest.fn()
 
-    render(<EdgeForm onSubmit={handleSubmit} onCancel={handleCancel} />)
+    render(
+      <MemoryRouter initialEntries={[RoutePath.EDGE_CREATE]}>
+        <Route exact path={RoutePath.EDGE_CREATE}>
+          <EdgeForm onSubmit={handleSubmit} />
+        </Route>
+        <Route exact path={RoutePath.EDGES}>
+          <div>Edge List Destination</div>
+        </Route>
+      </MemoryRouter>
+    )
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
-    expect(handleCancel).toHaveBeenCalledTimes(1)
+    expect(screen.getByText('Edge List Destination')).toBeInTheDocument()
   })
 })

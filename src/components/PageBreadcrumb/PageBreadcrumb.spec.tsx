@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { RoutePath } from '../../constants'
-import { PageBreadcrumb } from './PageBreadcrumb'
+import { PageBreadcrumb } from './index'
 
 describe('PageBreadcrumb', () => {
   it('renders breadcrumb items with links when path is provided', () => {

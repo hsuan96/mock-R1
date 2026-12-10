@@ -3,7 +3,7 @@ import { message } from 'antd'
 import { MemoryRouter, Route } from 'react-router-dom'
 import { RoutePath } from '../../../constants'
 import { renderWithStore } from '../../../test-utils/renderWithStore'
-import { CreateEdge } from './CreateEdge'
+import { CreateEdge } from './index'
 
 describe('CreateEdge', () => {
   afterEach(() => {
@@ -60,8 +60,8 @@ describe('CreateEdge', () => {
     fireEvent.change(screen.getByPlaceholderText('Enter RUCKUS Edge Name'), {
       target: { value: 'Ruckus Edge144' },
     })
-    fireEvent.change(screen.getByPlaceholderText('Enter 6-digit Serial Number'), {
-      target: { value: '123456' },
+    fireEvent.change(screen.getByPlaceholderText('Enter 8-digit Serial Number'), {
+      target: { value: '12345678' },
     })
 
     fireEvent.click(screen.getByRole('button', { name: 'Add' }))

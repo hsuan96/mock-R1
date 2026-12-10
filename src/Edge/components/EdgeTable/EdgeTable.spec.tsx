@@ -1,14 +1,15 @@
-import { fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { MemoryRouter, Route } from 'react-router-dom'
+import { RoutePath } from '../../../constants'
 import { type Edge, EdgeStatus, Venue } from '../../types'
-import { EdgeTable } from './EdgeTable'
+import { EdgeTable } from './index'
 
 const MOCK_DATA: Edge[] = [
   {
     edgeId: 'edge-1',
     name: 'Ruckus Edge144_1',
     venue: Venue.Taipei,
-    serialNumber: 392238,
+    serialNumber: 10000001,
     description: 'Taipei Edge',
     status: EdgeStatus.UP,
   },
@@ -16,7 +17,7 @@ const MOCK_DATA: Edge[] = [
     edgeId: 'edge-2',
     name: 'vSE_905_upgrade',
     venue: Venue.Taichung,
-    serialNumber: 392239,
+    serialNumber: 10000002,
     description: 'Taichung Edge',
     status: EdgeStatus.DOWN,
   },
@@ -30,25 +31,64 @@ describe('EdgeTable', () => {
       </MemoryRouter>
     )
 
-    expect(screen.getByText('RUCKUS Edge')).toBeInTheDocument()
-    expect(screen.getByText('Edge Status')).toBeInTheDocument()
-    expect(screen.getByText('Venue')).toBeInTheDocument()
-    expect(screen.getByText('Serial Number')).toBeInTheDocument()
+    expect(
+      screen.getByRole('columnheader', { name: 'RUCKUS Edge' })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('columnheader', { name: 'Edge Status' })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('columnheader', { name: 'Venue' })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('columnheader', { name: 'Serial Number' })
+    ).toBeInTheDocument()
 
     const link = screen.getByRole('link', { name: 'Ruckus Edge144_1' })
     expect(link).toHaveAttribute('href', '/edges/edge-1/details')
   })
 
-  it('shows both Edit and Delete when one row is selected and supports single delete', () => {
-    const handleEdit = jest.fn()
-    const handleDelete = jest.fn()
+  it('filters rows by search text and Venue enum', () => {
+    const handleSearch = jest.fn()
+    const handleVenueChange = jest.fn()
+
     render(
       <MemoryRouter>
         <EdgeTable
           dataSource={MOCK_DATA}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
+          onSearch={handleSearch}
+          onVenueChange={handleVenueChange}
         />
+      </MemoryRouter>
+    )
+
+    fireEvent.change(screen.getByPlaceholderText('Search RUCKUS Edge'), {
+      target: { value: 'vSE_905' },
+    })
+    expect(handleSearch).toHaveBeenCalledWith('vSE_905')
+    expect(screen.getByText('vSE_905_upgrade')).toBeInTheDocument()
+    expect(screen.queryByText('Ruckus Edge144_1')).not.toBeInTheDocument()
+
+    fireEvent.change(screen.getByPlaceholderText('Search RUCKUS Edge'), {
+      target: { value: '' },
+    })
+    fireEvent.mouseDown(screen.getByRole('combobox'))
+    fireEvent.click(screen.getByTitle('Taipei'))
+
+    expect(handleVenueChange).toHaveBeenCalledWith('Taipei')
+    expect(screen.getByText('Ruckus Edge144_1')).toBeInTheDocument()
+    expect(screen.queryByText('vSE_905_upgrade')).not.toBeInTheDocument()
+  })
+
+  it('navigates to Edit Edge when one row is selected and Edit is clicked', () => {
+    render(
+      <MemoryRouter initialEntries={[RoutePath.EDGES]}>
+        <Route exact path={RoutePath.EDGES}>
+          <EdgeTable dataSource={MOCK_DATA} />
+        </Route>
+        <Route exact path={RoutePath.EDGE_UPDATE}>
+          <div>Edit Edge Destination</div>
+        </Route>
       </MemoryRouter>
     )
 
@@ -56,27 +96,17 @@ describe('EdgeTable', () => {
     fireEvent.click(checkboxes[1])
 
     expect(screen.getByText('1 selected')).toBeInTheDocument()
-    const editButton = screen.getByRole('button', { name: 'Edit' })
-    const deleteButton = screen.getByRole('button', { name: 'Delete' })
-    expect(editButton).toBeInTheDocument()
-    expect(deleteButton).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument()
 
-    fireEvent.click(editButton)
-    expect(handleEdit).toHaveBeenCalledWith(MOCK_DATA[0])
-
-    fireEvent.click(deleteButton)
-    expect(screen.getByText('Confirm Deletion')).toBeInTheDocument()
-    expect(
-      screen.getByText(
-        'Are you sure you want to delete the selected edge (Ruckus Edge144_1)?'
-      )
-    ).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
+    expect(screen.getByText('Edit Edge Destination')).toBeInTheDocument()
   })
 
-  it('shows only Delete action when multiple rows are selected', () => {
+  it('closes modal on Cancel and calls onDelete on Confirm', async () => {
+    const handleDelete = jest.fn().mockResolvedValue(undefined)
     render(
       <MemoryRouter>
-        <EdgeTable dataSource={MOCK_DATA} />
+        <EdgeTable dataSource={MOCK_DATA} onDelete={handleDelete} />
       </MemoryRouter>
     )
 
@@ -84,20 +114,28 @@ describe('EdgeTable', () => {
     fireEvent.click(checkboxes[0])
 
     expect(screen.getByText('2 selected')).toBeInTheDocument()
-    const deleteButton = screen.getByRole('button', { name: 'Delete' })
-    expect(deleteButton).toBeInTheDocument()
     expect(
       screen.queryByRole('button', { name: 'Edit' })
     ).not.toBeInTheDocument()
 
-    fireEvent.click(deleteButton)
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
     expect(screen.getByText('Confirm Deletion')).toBeInTheDocument()
-    expect(
-      screen.getByText(
-        'Are you sure you want to delete the selected edges (Ruckus Edge144_1, vSE_905_upgrade)?'
-      )
-    ).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => {
+      expect(screen.queryByText('Confirm Deletion')).not.toBeInTheDocument()
+    })
+    expect(handleDelete).not.toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    expect(screen.getByText('Confirm Deletion')).toBeInTheDocument()
+
+    const deleteButtons = screen.getAllByRole('button', { name: 'Delete' })
+    fireEvent.click(deleteButtons[deleteButtons.length - 1])
+
+    await waitFor(() => {
+      expect(handleDelete).toHaveBeenCalledWith(MOCK_DATA)
+      expect(screen.queryByText('Confirm Deletion')).not.toBeInTheDocument()
+    })
   })
 })
-
-// Note: 建議加上點擊 confirm / cancel 之後 modal有沒有不見，confirm 之後有沒有呼叫 api 之類的

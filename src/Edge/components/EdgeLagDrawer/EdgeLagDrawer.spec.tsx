@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { type EdgeLag, EdgeLagStatus, EdgePortType } from '../../types'
-import { EdgeLagDrawer } from './EdgeLagDrawer'
+import { EdgeLagDrawer } from './index'
 
 const MOCK_LAG: EdgeLag = {
   edgeId: 'edge-001',

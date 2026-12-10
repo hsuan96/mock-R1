@@ -1,10 +1,15 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { message } from 'antd'
 import { MemoryRouter, Route } from 'react-router-dom'
 import { RoutePath } from '../../../constants'
 import { renderWithStore } from '../../../test-utils/renderWithStore'
-import { EdgeList } from './EdgeList'
+import { EdgeList } from './index'
 
 describe('EdgeList', () => {
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+
   it('renders RUCKUS Edge heading, filter bar, and data from edgeApi', async () => {
     renderWithStore(
       <MemoryRouter initialEntries={[RoutePath.EDGES]}>
@@ -72,6 +77,34 @@ describe('EdgeList', () => {
     await waitFor(() => {
       expect(handleVenueChange).toHaveBeenCalledWith('Taichung')
       expect(screen.getByText('Taichung-Edge-001')).toBeInTheDocument()
+      expect(screen.queryByText('Taipei-Edge-001')).not.toBeInTheDocument()
+    })
+  })
+
+  it('deletes selected edge via edgeApi after modal confirmation', async () => {
+    const successSpy = jest
+      .spyOn(message, 'success')
+      .mockImplementation(jest.fn())
+
+    renderWithStore(
+      <MemoryRouter initialEntries={[RoutePath.EDGES]}>
+        <EdgeList />
+      </MemoryRouter>
+    )
+
+    expect(await screen.findByText('Taipei-Edge-001')).toBeInTheDocument()
+
+    const checkboxes = screen.getAllByRole('checkbox')
+    fireEvent.click(checkboxes[1])
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+
+    const modalDeleteButtons = screen.getAllByRole('button', { name: 'Delete' })
+    fireEvent.click(modalDeleteButtons[modalDeleteButtons.length - 1])
+
+    await waitFor(() => {
+      expect(successSpy).toHaveBeenCalledWith(
+        'RUCKUS Edge deleted successfully'
+      )
       expect(screen.queryByText('Taipei-Edge-001')).not.toBeInTheDocument()
     })
   })

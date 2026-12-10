@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { message } from 'antd'
 import { renderWithStore } from '../../../../test-utils/renderWithStore'
-import { OverviewTab } from './OverviewTab'
+import { OverviewTab } from './index'
 
 describe('OverviewTab', () => {
   afterEach(() => {

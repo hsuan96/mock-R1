@@ -3,7 +3,7 @@ import { message } from 'antd'
 import { MemoryRouter, Route } from 'react-router-dom'
 import { RoutePath } from '../../../constants'
 import { renderWithStore } from '../../../test-utils/renderWithStore'
-import { EditEdge } from './EditEdge'
+import { EditEdge } from './index'
 
 describe('EditEdge', () => {
   afterEach(() => {
@@ -16,7 +16,7 @@ describe('EditEdge', () => {
       .mockImplementation(jest.fn())
 
     renderWithStore(
-      <MemoryRouter initialEntries={['/edge/edge-001/update']}>
+      <MemoryRouter initialEntries={['/edges/edge-002/update']}>
         <Route exact path={RoutePath.EDGE_UPDATE} component={EditEdge} />
         <Route exact path={RoutePath.EDGES}>
           <div>Edge List Page</div>
@@ -28,12 +28,12 @@ describe('EditEdge', () => {
       screen.getByRole('heading', { name: 'Edit RUCKUS Edge' })
     ).toBeInTheDocument()
 
-    const nameInput = await screen.findByDisplayValue('Taipei-Edge-001')
-    const serialInput = screen.getByPlaceholderText('Enter 6-digit Serial Number')
+    const nameInput = await screen.findByDisplayValue('Taichung-Edge-001')
+    const serialInput = screen.getByPlaceholderText('Enter 8-digit Serial Number')
     expect(serialInput).toBeDisabled()
-    expect(serialInput).toHaveValue('100001')
+    expect(serialInput).toHaveValue('10000002')
 
-    fireEvent.change(nameInput, { target: { value: 'Taipei-Edge-Updated' } })
+    fireEvent.change(nameInput, { target: { value: 'Taichung-Edge-Updated' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save' }))
 
     await waitFor(() => {
@@ -46,7 +46,7 @@ describe('EditEdge', () => {
 
   it('shows 404 result when edge is not found', async () => {
     renderWithStore(
-      <MemoryRouter initialEntries={['/edge/non-existent/update']}>
+      <MemoryRouter initialEntries={['/edges/non-existent/update']}>
         <Route exact path={RoutePath.EDGE_UPDATE} component={EditEdge} />
       </MemoryRouter>
     )
