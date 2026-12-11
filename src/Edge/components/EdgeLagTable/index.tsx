@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Badge, Modal, Table } from 'antd'
 import type { ColumnsType, TablePaginationConfig } from 'antd/lib/table'
+import { DEFAULT_TABLE_PAGINATION } from '../../../constants'
 import { type EdgeLag, EdgeLagStatus, EdgePortType } from '../../types'
 import {
   ActionBar,
@@ -14,10 +15,6 @@ export interface EdgeLagTableProps {
   pagination?: false | TablePaginationConfig
   onEdit?: (record: EdgeLag) => void
   onDelete?: (records: EdgeLag[]) => Promise<void> | void
-}
-
-const DEFAULT_PAGINATION: TablePaginationConfig = {
-  pageSize: 10,
 }
 
 const LAG_STATUS_BADGE_MAP: Record<
@@ -36,7 +33,7 @@ const PORT_TYPE_LABEL_MAP: Record<EdgePortType, string> = {
 
 export function EdgeLagTable({
   dataSource,
-  pagination = DEFAULT_PAGINATION,
+  pagination = DEFAULT_TABLE_PAGINATION,
   onEdit,
   onDelete,
 }: EdgeLagTableProps) {

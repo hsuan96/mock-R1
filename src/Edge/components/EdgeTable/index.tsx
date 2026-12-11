@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Badge, Modal, Select, Table } from 'antd'
 import type { ColumnsType, TablePaginationConfig } from 'antd/lib/table'
 import { generatePath, Link, useHistory } from 'react-router-dom'
-import { RoutePath } from '../../../constants'
+import { DEFAULT_TABLE_PAGINATION, RoutePath } from '../../../constants'
 import { type Edge, EdgeStatus, Venue } from '../../types'
 import {
   ActionBar,
@@ -22,10 +22,6 @@ export interface EdgeTableProps {
   onVenueChange?: (venue?: Venue) => void
 }
 
-const DEFAULT_PAGINATION: TablePaginationConfig = {
-  pageSize: 10,
-}
-
 const VENUE_OPTIONS = Object.values(Venue)
 
 const STATUS_BADGE_MAP: Record<
@@ -39,7 +35,7 @@ const STATUS_BADGE_MAP: Record<
 
 export function EdgeTable({
   dataSource,
-  pagination = DEFAULT_PAGINATION,
+  pagination = DEFAULT_TABLE_PAGINATION,
   onDelete,
   onSearch,
   onVenueChange,

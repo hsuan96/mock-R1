@@ -5,3 +5,4 @@ export {
   EdgeOverviewSubTabKey,
   MenuKey,
 } from './routes'
+export { DEFAULT_TABLE_PAGINATION } from './table'
