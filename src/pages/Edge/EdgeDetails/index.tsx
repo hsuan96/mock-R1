@@ -114,6 +114,7 @@ export function EdgeDetailsPage() {
         </Space>
       </HeaderRow>
 
+      {/* Note: Tabs 的管理最終以 R1 convention 為準 */}
       <Tabs activeKey={activeTab} onChange={handleTabChange}>
         <TabPane tab="Overview" key={EdgeDetailTabKey.OVERVIEW}>
           <OverviewTab edgeId={edge.edgeId} />

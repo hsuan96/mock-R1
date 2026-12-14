@@ -18,6 +18,8 @@ export function AppRoutes() {
         <Route exact path={RoutePath.EDGES} component={EdgeList} />
         <Route exact path={RoutePath.EDGE_CREATE} component={CreateEdge} />
         <Route exact path={RoutePath.EDGE_UPDATE} component={EditEdge} />
+
+        {/* Note: 最終設計標準依照R1 */}
         <Route
           exact
           path={RoutePath.EDGE_DETAILS}

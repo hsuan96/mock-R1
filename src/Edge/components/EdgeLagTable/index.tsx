@@ -31,6 +31,7 @@ const PORT_TYPE_LABEL_MAP: Record<EdgePortType, string> = {
   [EdgePortType.LAN]: 'LAN',
 }
 
+// Note: comments 參見 EdgeTable
 export function EdgeLagTable({
   dataSource,
   pagination = DEFAULT_TABLE_PAGINATION,

@@ -14,6 +14,9 @@ import {
   VenueSelect,
 } from './components'
 
+// Note: dataSrouce, pagination 不需要從 props 來，自己持有就行了
+// onEdit, onDelete 依照 EdgeTable 是否有被複用判斷
+// 若是當前沒被複用可以考慮直接定義在 component 裡，之後有設計變動再改
 export interface EdgeTableProps {
   dataSource: Edge[]
   pagination?: false | TablePaginationConfig

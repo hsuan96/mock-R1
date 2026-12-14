@@ -8,6 +8,8 @@ export enum RoutePath {
   EDGE_DETAILS_TAB = '/edges/:edgeId/details/:tabName',
 }
 
+// Note: tab key 不適合放在全域共用的資料夾裡
+// 通常放在tab component附近
 export enum EdgeDetailTabKey {
   OVERVIEW = 'overview',
   MANAGEMENT = 'management',
