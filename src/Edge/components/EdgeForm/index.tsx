@@ -8,13 +8,12 @@ import { ButtonGroup, FormContainer } from './components'
 export interface EdgeFormProps {
   initialValues?: Partial<Edge>
   onSubmit: (values: EdgeFormValues) => Promise<void> | void
-  onCancel?: () => void
 }
 
 const VENUE_OPTIONS = Object.values(Venue)
 const SERIAL_NUMBER_PATTERN = /^\d{8}$/
 
-export function EdgeForm({ initialValues, onSubmit, onCancel }: EdgeFormProps) {
+export function EdgeForm({ initialValues, onSubmit }: EdgeFormProps) {
   const history = useHistory()
   const [form] = Form.useForm<EdgeFormValues>()
 
@@ -46,10 +45,6 @@ export function EdgeForm({ initialValues, onSubmit, onCancel }: EdgeFormProps) {
   }
 
   const handleCancel = () => {
-    if (onCancel) {
-      onCancel()
-      return
-    }
     history.push(RoutePath.EDGES)
   }
 

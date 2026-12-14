@@ -7,14 +7,9 @@ import {
   useDeleteEdgeMutation,
   useGetEdgeListQuery,
 } from '../../../Edge/services'
-import { type Edge, Venue } from '../../../Edge/types'
+import { type Edge } from '../../../Edge/types'
 import { getApiErrorMessage } from '../../../Edge/utils'
 import { HeaderRow, PageTitle } from './components'
-
-export interface EdgeListProps {
-  onSearch?: (keyword: string) => void
-  onVenueChange?: (venue?: Venue) => void
-}
 
 const BREADCRUMB_ITEMS = [
   {
@@ -23,7 +18,7 @@ const BREADCRUMB_ITEMS = [
   },
 ]
 
-export function EdgeList({ onSearch, onVenueChange }: EdgeListProps) {
+export function EdgeList() {
   const history = useHistory()
   const { data, isLoading } = useGetEdgeListQuery()
   const [deleteEdge, { isLoading: isDeleting }] = useDeleteEdgeMutation()
@@ -51,12 +46,7 @@ export function EdgeList({ onSearch, onVenueChange }: EdgeListProps) {
         </Button>
       </HeaderRow>
       <Spin spinning={isLoading || isDeleting}>
-        <EdgeTable
-          dataSource={data?.list ?? []}
-          onDelete={handleDelete}
-          onSearch={onSearch}
-          onVenueChange={onVenueChange}
-        />
+        <EdgeTable dataSource={data?.list ?? []} onDelete={handleDelete} />
       </Spin>
     </div>
   )

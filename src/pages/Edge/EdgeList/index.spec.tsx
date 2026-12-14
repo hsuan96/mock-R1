@@ -42,11 +42,10 @@ describe('EdgeList', () => {
     expect(screen.getByText('Create Edge Destination')).toBeInTheDocument()
   })
 
-  it('filters edges locally by search text and triggers onSearch callback', async () => {
-    const handleSearch = jest.fn()
+  it('filters edges locally by search text', async () => {
     renderWithStore(
       <MemoryRouter>
-        <EdgeList onSearch={handleSearch} />
+        <EdgeList />
       </MemoryRouter>
     )
 
@@ -55,16 +54,14 @@ describe('EdgeList', () => {
     const searchInput = screen.getByPlaceholderText('Search RUCKUS Edge')
     fireEvent.change(searchInput, { target: { value: 'Taichung-Edge-001' } })
 
-    expect(handleSearch).toHaveBeenCalledWith('Taichung-Edge-001')
     expect(screen.getByText('Taichung-Edge-001')).toBeInTheDocument()
     expect(screen.queryByText('Taipei-Edge-001')).not.toBeInTheDocument()
   })
 
-  it('filters edges locally by Venue enum and triggers onVenueChange callback', async () => {
-    const handleVenueChange = jest.fn()
+  it('filters edges locally by Venue enum', async () => {
     renderWithStore(
       <MemoryRouter>
-        <EdgeList onVenueChange={handleVenueChange} />
+        <EdgeList />
       </MemoryRouter>
     )
 
@@ -75,7 +72,6 @@ describe('EdgeList', () => {
     fireEvent.click(screen.getByTitle('Taichung'))
 
     await waitFor(() => {
-      expect(handleVenueChange).toHaveBeenCalledWith('Taichung')
       expect(screen.getByText('Taichung-Edge-001')).toBeInTheDocument()
       expect(screen.queryByText('Taipei-Edge-001')).not.toBeInTheDocument()
     })

@@ -18,8 +18,6 @@ export interface EdgeTableProps {
   dataSource: Edge[]
   pagination?: false | TablePaginationConfig
   onDelete?: (records: Edge[]) => Promise<void> | void
-  onSearch?: (keyword: string) => void
-  onVenueChange?: (venue?: Venue) => void
 }
 
 const VENUE_OPTIONS = Object.values(Venue)
@@ -37,8 +35,6 @@ export function EdgeTable({
   dataSource,
   pagination = DEFAULT_TABLE_PAGINATION,
   onDelete,
-  onSearch,
-  onVenueChange,
 }: EdgeTableProps) {
   const history = useHistory()
   const [searchText, setSearchText] = useState('')
@@ -50,16 +46,10 @@ export function EdgeTable({
 
   const handleSearchChange = (value: string) => {
     setSearchText(value)
-    if (onSearch) {
-      onSearch(value)
-    }
   }
 
   const handleVenueChange = (venue?: Venue) => {
     setSelectedVenue(venue)
-    if (onVenueChange) {
-      onVenueChange(venue)
-    }
   }
 
   const filteredData = useMemo(() => {

@@ -35,10 +35,9 @@ const { TabPane } = Tabs
 
 export interface OverviewTabProps {
   edgeId: string
-  onAddLag?: () => void
 }
 
-export function OverviewTab({ edgeId, onAddLag }: OverviewTabProps) {
+export function OverviewTab({ edgeId }: OverviewTabProps) {
   const [drawerVisible, setDrawerVisible] = useState(false)
   const [editingLag, setEditingLag] = useState<EdgeLag | undefined>(undefined)
 
@@ -50,9 +49,6 @@ export function OverviewTab({ edgeId, onAddLag }: OverviewTabProps) {
   const handleOpenAddLag = () => {
     setEditingLag(undefined)
     setDrawerVisible(true)
-    if (onAddLag) {
-      onAddLag()
-    }
   }
 
   const handleOpenEditLag = (record: EdgeLag) => {

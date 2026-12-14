@@ -49,23 +49,15 @@ describe('EdgeTable', () => {
   })
 
   it('filters rows by search text and Venue enum', () => {
-    const handleSearch = jest.fn()
-    const handleVenueChange = jest.fn()
-
     render(
       <MemoryRouter>
-        <EdgeTable
-          dataSource={MOCK_DATA}
-          onSearch={handleSearch}
-          onVenueChange={handleVenueChange}
-        />
+        <EdgeTable dataSource={MOCK_DATA} />
       </MemoryRouter>
     )
 
     fireEvent.change(screen.getByPlaceholderText('Search RUCKUS Edge'), {
       target: { value: 'vSE_905' },
     })
-    expect(handleSearch).toHaveBeenCalledWith('vSE_905')
     expect(screen.getByText('vSE_905_upgrade')).toBeInTheDocument()
     expect(screen.queryByText('Ruckus Edge144_1')).not.toBeInTheDocument()
 
@@ -75,7 +67,6 @@ describe('EdgeTable', () => {
     fireEvent.mouseDown(screen.getByRole('combobox'))
     fireEvent.click(screen.getByTitle('Taipei'))
 
-    expect(handleVenueChange).toHaveBeenCalledWith('Taipei')
     expect(screen.getByText('Ruckus Edge144_1')).toBeInTheDocument()
     expect(screen.queryByText('vSE_905_upgrade')).not.toBeInTheDocument()
   })
