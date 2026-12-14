@@ -83,8 +83,28 @@ describe('EdgeLagTable', () => {
     fireEvent.click(deleteButtons[deleteButtons.length - 1])
 
     await waitFor(() => {
-      expect(handleDelete).toHaveBeenCalledWith(MOCK_LAGS)
+      expect(handleDelete).toHaveBeenCalledWith(['lag-1', 'lag-2'])
       expect(screen.queryByText('Confirm Deletion')).not.toBeInTheDocument()
     })
+  })
+
+  it('keeps modal open and selection intact when onDelete rejects', async () => {
+    const handleDelete = jest
+      .fn()
+      .mockRejectedValue(new Error('Delete failed'))
+    render(<EdgeLagTable dataSource={MOCK_LAGS} onDelete={handleDelete} />)
+
+    const checkboxes = screen.getAllByRole('checkbox')
+    fireEvent.click(checkboxes[1])
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+
+    const deleteButtons = screen.getAllByRole('button', { name: 'Delete' })
+    fireEvent.click(deleteButtons[deleteButtons.length - 1])
+
+    await waitFor(() => {
+      expect(handleDelete).toHaveBeenCalledWith(['lag-1'])
+    })
+    expect(screen.getByText('Confirm Deletion')).toBeInTheDocument()
+    expect(screen.getByText('1 selected')).toBeInTheDocument()
   })
 })

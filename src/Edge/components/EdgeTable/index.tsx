@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Badge, Modal, Select, Table } from 'antd'
 import type { ColumnsType, TablePaginationConfig } from 'antd/lib/table'
-import { generatePath, Link, useHistory } from 'react-router-dom'
+import { generatePath, Link } from 'react-router-dom'
 import { DEFAULT_TABLE_PAGINATION, RoutePath } from '../../../constants'
 import { type Edge, EdgeStatus, Venue } from '../../types'
 import {
@@ -17,7 +17,8 @@ import {
 export interface EdgeTableProps {
   dataSource: Edge[]
   pagination?: false | TablePaginationConfig
-  onDelete?: (records: Edge[]) => Promise<void> | void
+  onEdit?: (edgeId: string) => void
+  onDelete?: (edgeIds: string[]) => Promise<void> | void
 }
 
 const VENUE_OPTIONS = Object.values(Venue)
@@ -34,9 +35,9 @@ const STATUS_BADGE_MAP: Record<
 export function EdgeTable({
   dataSource,
   pagination = DEFAULT_TABLE_PAGINATION,
+  onEdit,
   onDelete,
 }: EdgeTableProps) {
-  const history = useHistory()
   const [searchText, setSearchText] = useState('')
   const [selectedVenue, setSelectedVenue] = useState<Venue | undefined>(
     undefined
@@ -72,8 +73,9 @@ export function EdgeTable({
     if (selectedRecords.length !== 1) {
       return
     }
-    const target = selectedRecords[0]
-    history.push(generatePath(RoutePath.EDGE_UPDATE, { edgeId: target.edgeId }))
+    if (onEdit) {
+      onEdit(selectedRecords[0].edgeId)
+    }
   }
 
   const handleDeleteClick = () => {
@@ -86,7 +88,8 @@ export function EdgeTable({
   const handleConfirmDelete = async () => {
     try {
       if (onDelete) {
-        await onDelete(selectedRecords)
+        const edgeIds = selectedRecords.map((item) => item.edgeId)
+        await onDelete(edgeIds)
       }
       setSelectedRowKeys([])
       setIsDeleteModalVisible(false)

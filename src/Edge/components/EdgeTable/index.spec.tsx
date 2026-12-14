@@ -1,6 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter, Route } from 'react-router-dom'
-import { RoutePath } from '../../../constants'
+import { MemoryRouter } from 'react-router-dom'
 import { type Edge, EdgeStatus, Venue } from '../../types'
 import { EdgeTable } from './index'
 
@@ -71,15 +70,11 @@ describe('EdgeTable', () => {
     expect(screen.queryByText('vSE_905_upgrade')).not.toBeInTheDocument()
   })
 
-  it('navigates to Edit Edge when one row is selected and Edit is clicked', () => {
+  it('calls onEdit with selected edgeId when one row is selected and Edit is clicked', () => {
+    const handleEdit = jest.fn()
     render(
-      <MemoryRouter initialEntries={[RoutePath.EDGES]}>
-        <Route exact path={RoutePath.EDGES}>
-          <EdgeTable dataSource={MOCK_DATA} />
-        </Route>
-        <Route exact path={RoutePath.EDGE_UPDATE}>
-          <div>Edit Edge Destination</div>
-        </Route>
+      <MemoryRouter>
+        <EdgeTable dataSource={MOCK_DATA} onEdit={handleEdit} />
       </MemoryRouter>
     )
 
@@ -90,7 +85,7 @@ describe('EdgeTable', () => {
     expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
-    expect(screen.getByText('Edit Edge Destination')).toBeInTheDocument()
+    expect(handleEdit).toHaveBeenCalledWith('edge-1')
   })
 
   it('closes modal on Cancel and calls onDelete on Confirm', async () => {
@@ -125,8 +120,32 @@ describe('EdgeTable', () => {
     fireEvent.click(deleteButtons[deleteButtons.length - 1])
 
     await waitFor(() => {
-      expect(handleDelete).toHaveBeenCalledWith(MOCK_DATA)
+      expect(handleDelete).toHaveBeenCalledWith(['edge-1', 'edge-2'])
       expect(screen.queryByText('Confirm Deletion')).not.toBeInTheDocument()
     })
+  })
+
+  it('keeps modal open and selection intact when onDelete rejects', async () => {
+    const handleDelete = jest
+      .fn()
+      .mockRejectedValue(new Error('Delete failed'))
+    render(
+      <MemoryRouter>
+        <EdgeTable dataSource={MOCK_DATA} onDelete={handleDelete} />
+      </MemoryRouter>
+    )
+
+    const checkboxes = screen.getAllByRole('checkbox')
+    fireEvent.click(checkboxes[1])
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+
+    const deleteButtons = screen.getAllByRole('button', { name: 'Delete' })
+    fireEvent.click(deleteButtons[deleteButtons.length - 1])
+
+    await waitFor(() => {
+      expect(handleDelete).toHaveBeenCalledWith(['edge-1'])
+    })
+    expect(screen.getByText('Confirm Deletion')).toBeInTheDocument()
+    expect(screen.getByText('1 selected')).toBeInTheDocument()
   })
 })

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   Button,
   Col,
@@ -38,7 +38,7 @@ export interface OverviewTabProps {
 }
 
 export function OverviewTab({ edgeId }: OverviewTabProps) {
-  const [drawerVisible, setDrawerVisible] = useState(false)
+  const [isDrawerVisible, setIsDrawerVisible] = useState(false)
   const [editingLag, setEditingLag] = useState<EdgeLag | undefined>(undefined)
 
   const { data, isLoading } = useGetLagListQuery(edgeId, { skip: !edgeId })
@@ -48,16 +48,16 @@ export function OverviewTab({ edgeId }: OverviewTabProps) {
 
   const handleOpenAddLag = () => {
     setEditingLag(undefined)
-    setDrawerVisible(true)
+    setIsDrawerVisible(true)
   }
 
   const handleOpenEditLag = (record: EdgeLag) => {
     setEditingLag(record)
-    setDrawerVisible(true)
+    setIsDrawerVisible(true)
   }
 
   const handleCloseDrawer = () => {
-    setDrawerVisible(false)
+    setIsDrawerVisible(false)
     setEditingLag(undefined)
   }
 
@@ -89,18 +89,34 @@ export function OverviewTab({ edgeId }: OverviewTabProps) {
       handleCloseDrawer()
     } catch (error) {
       message.error(getApiErrorMessage(error, 'Failed to save LAG'))
+      throw error
     }
   }
 
-  const handleDeleteLags = async (records: EdgeLag[]) => {
+  const handleDeleteLags = async (lagIds: string[]) => {
     try {
-      const idsToDelete = records.map((item) => item.lagId)
-      await deleteLags(idsToDelete).unwrap()
+      await deleteLags(lagIds).unwrap()
       message.success('LAG deleted successfully')
     } catch (error) {
       message.error(getApiErrorMessage(error, 'Failed to delete LAG'))
+      throw error
     }
   }
+
+  const drawerInitialValues = useMemo<Partial<EdgeLagFormValues> | undefined>(
+    () =>
+      editingLag
+        ? {
+            name: editingLag.name,
+            description: editingLag.description,
+            portType: editingLag.portType,
+            status: editingLag.status,
+            macAddress: editingLag.macAddress,
+            ipAddress: editingLag.ipAddress,
+          }
+        : undefined,
+    [editingLag]
+  )
 
   return (
     <div>
@@ -178,8 +194,8 @@ export function OverviewTab({ edgeId }: OverviewTabProps) {
       </Tabs>
 
       <EdgeLagDrawer
-        visible={drawerVisible}
-        initialValues={editingLag}
+        isVisible={isDrawerVisible}
+        initialValues={drawerInitialValues}
         onSubmit={handleSaveLag}
         onCancel={handleCloseDrawer}
       />

@@ -1,5 +1,13 @@
 import { type Edge, type EdgeFormValues } from '../../../Edge/types'
 
+export const buildEdgeFormValues = (edge: Edge): EdgeFormValues => ({
+  venue: edge.venue,
+  cluster: edge.cluster,
+  name: edge.name,
+  serialNumber: String(edge.serialNumber),
+  description: edge.description,
+})
+
 export const buildUpdateEdgePayload = (
   edgeId: string,
   values: EdgeFormValues

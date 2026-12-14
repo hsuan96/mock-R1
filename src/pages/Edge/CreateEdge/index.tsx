@@ -33,7 +33,12 @@ export function CreateEdge() {
       history.push(RoutePath.EDGES)
     } catch (error) {
       message.error(getApiErrorMessage(error, 'Failed to create RUCKUS Edge'))
+      throw error
     }
+  }
+
+  const handleCancel = () => {
+    history.push(RoutePath.EDGES)
   }
 
   return (
@@ -41,7 +46,7 @@ export function CreateEdge() {
       <PageBreadcrumb items={BREADCRUMB_ITEMS} />
       <PageTitle level={2}>Add RUCKUS Edge</PageTitle>
       <Spin spinning={isLoading}>
-        <EdgeForm onSubmit={handleSubmit} />
+        <EdgeForm onSubmit={handleSubmit} onCancel={handleCancel} />
       </Spin>
     </div>
   )

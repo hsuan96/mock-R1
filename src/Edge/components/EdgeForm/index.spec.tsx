@@ -1,18 +1,13 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter, Route } from 'react-router-dom'
-import { RoutePath } from '../../../constants'
-import { EdgeStatus, Venue } from '../../types'
+import { Venue } from '../../types'
 import { EdgeForm } from './index'
 
 describe('EdgeForm', () => {
   it('shows required validation messages when submitting empty form', async () => {
     const handleSubmit = jest.fn()
+    const handleCancel = jest.fn()
 
-    render(
-      <MemoryRouter>
-        <EdgeForm onSubmit={handleSubmit} />
-      </MemoryRouter>
-    )
+    render(<EdgeForm onSubmit={handleSubmit} onCancel={handleCancel} />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Add' }))
 
@@ -28,12 +23,9 @@ describe('EdgeForm', () => {
 
   it('validates 8-digit serial number format', async () => {
     const handleSubmit = jest.fn()
+    const handleCancel = jest.fn()
 
-    render(
-      <MemoryRouter>
-        <EdgeForm onSubmit={handleSubmit} />
-      </MemoryRouter>
-    )
+    render(<EdgeForm onSubmit={handleSubmit} onCancel={handleCancel} />)
 
     fireEvent.change(screen.getByPlaceholderText('Enter 8-digit Serial Number'), {
       target: { value: '12345' },
@@ -48,22 +40,20 @@ describe('EdgeForm', () => {
 
   it('derives edit mode from initialValues and disables Serial Number', async () => {
     const handleSubmit = jest.fn()
+    const handleCancel = jest.fn()
 
     render(
-      <MemoryRouter>
-        <EdgeForm
-          initialValues={{
-            edgeId: 'edge-1',
-            venue: Venue.Taipei,
-            cluster: 'Cluster-A',
-            name: 'Ruckus Edge144',
-            serialNumber: 12345678,
-            description: 'Test device',
-            status: EdgeStatus.UP,
-          }}
-          onSubmit={handleSubmit}
-        />
-      </MemoryRouter>
+      <EdgeForm
+        initialValues={{
+          venue: Venue.Taipei,
+          cluster: 'Cluster-A',
+          name: 'Ruckus Edge144',
+          serialNumber: '12345678',
+          description: 'Test device',
+        }}
+        onSubmit={handleSubmit}
+        onCancel={handleCancel}
+      />
     )
 
     const serialInput = screen.getByPlaceholderText('Enter 8-digit Serial Number')
@@ -89,21 +79,13 @@ describe('EdgeForm', () => {
     })
   })
 
-  it('navigates to /edges by default when Cancel button is clicked', () => {
+  it('calls onCancel when Cancel button is clicked', () => {
     const handleSubmit = jest.fn()
+    const handleCancel = jest.fn()
 
-    render(
-      <MemoryRouter initialEntries={[RoutePath.EDGE_CREATE]}>
-        <Route exact path={RoutePath.EDGE_CREATE}>
-          <EdgeForm onSubmit={handleSubmit} />
-        </Route>
-        <Route exact path={RoutePath.EDGES}>
-          <div>Edge List Destination</div>
-        </Route>
-      </MemoryRouter>
-    )
+    render(<EdgeForm onSubmit={handleSubmit} onCancel={handleCancel} />)
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
-    expect(screen.getByText('Edge List Destination')).toBeInTheDocument()
+    expect(handleCancel).toHaveBeenCalledTimes(1)
   })
 })

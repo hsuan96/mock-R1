@@ -14,7 +14,7 @@ export interface EdgeLagTableProps {
   dataSource: EdgeLag[]
   pagination?: false | TablePaginationConfig
   onEdit?: (record: EdgeLag) => void
-  onDelete?: (records: EdgeLag[]) => Promise<void> | void
+  onDelete?: (lagIds: string[]) => Promise<void> | void
 }
 
 const LAG_STATUS_BADGE_MAP: Record<
@@ -63,7 +63,8 @@ export function EdgeLagTable({
   const handleConfirmDelete = async () => {
     try {
       if (onDelete) {
-        await onDelete(selectedRecords)
+        const lagIds = selectedRecords.map((item) => item.lagId)
+        await onDelete(lagIds)
       }
       setSelectedRowKeys([])
       setIsDeleteModalVisible(false)

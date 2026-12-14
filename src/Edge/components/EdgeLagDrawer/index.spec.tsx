@@ -1,10 +1,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { type EdgeLag, EdgeLagStatus, EdgePortType } from '../../types'
+import { type EdgeLagFormValues, EdgeLagStatus, EdgePortType } from '../../types'
 import { EdgeLagDrawer } from './index'
 
-const MOCK_LAG: EdgeLag = {
-  edgeId: 'edge-001',
-  lagId: 'lag-1',
+const MOCK_LAG: Partial<EdgeLagFormValues> = {
   name: 'LAG2',
   description: 'Primary uplink LAG',
   portType: EdgePortType.LAN,
@@ -20,7 +18,7 @@ describe('EdgeLagDrawer', () => {
 
     render(
       <EdgeLagDrawer
-        visible
+        isVisible
         onSubmit={handleSubmit}
         onCancel={handleCancel}
       />
@@ -68,7 +66,7 @@ describe('EdgeLagDrawer', () => {
 
     render(
       <EdgeLagDrawer
-        visible
+        isVisible
         initialValues={MOCK_LAG}
         onSubmit={handleSubmit}
         onCancel={handleCancel}
@@ -107,7 +105,7 @@ describe('EdgeLagDrawer', () => {
 
     render(
       <EdgeLagDrawer
-        visible
+        isVisible
         onSubmit={handleSubmit}
         onCancel={handleCancel}
       />
@@ -115,5 +113,31 @@ describe('EdgeLagDrawer', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(handleCancel).toHaveBeenCalledTimes(1)
+  })
+
+  it('preserves form values when onSubmit rejects', async () => {
+    const handleSubmit = jest.fn().mockRejectedValue(new Error('Save failed'))
+    const handleCancel = jest.fn()
+
+    render(
+      <EdgeLagDrawer
+        isVisible
+        initialValues={MOCK_LAG}
+        onSubmit={handleSubmit}
+        onCancel={handleCancel}
+      />
+    )
+
+    fireEvent.change(screen.getByPlaceholderText('Enter LAG Name'), {
+      target: { value: 'LAG2-Retry' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+    await waitFor(() => {
+      expect(handleSubmit).toHaveBeenCalledTimes(1)
+    })
+    expect(screen.getByPlaceholderText('Enter LAG Name')).toHaveValue(
+      'LAG2-Retry'
+    )
   })
 })

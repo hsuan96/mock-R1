@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Button, Drawer, Form, Input, Select } from 'antd'
 import {
-  type EdgeLag,
   type EdgeLagFormValues,
   EdgeLagStatus,
   EdgePortType,
@@ -9,8 +8,8 @@ import {
 import { DrawerFooter } from './components'
 
 export interface EdgeLagDrawerProps {
-  visible: boolean
-  initialValues?: EdgeLag
+  isVisible: boolean
+  initialValues?: Partial<EdgeLagFormValues>
   onSubmit: (values: EdgeLagFormValues) => Promise<void> | void
   onCancel: () => void
 }
@@ -34,7 +33,7 @@ const IP_ADDRESS_PATTERN =
   /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}(\/(3[0-2]|[12]?\d))?$/
 
 export function EdgeLagDrawer({
-  visible,
+  isVisible,
   initialValues,
   onSubmit,
   onCancel,
@@ -44,7 +43,7 @@ export function EdgeLagDrawer({
   const isEdit = Boolean(initialValues)
 
   useEffect(() => {
-    if (!visible) {
+    if (!isVisible) {
       form.resetFields()
       return
     }
@@ -65,7 +64,7 @@ export function EdgeLagDrawer({
     form.setFieldsValue({
       status: EdgeLagStatus.UP,
     })
-  }, [form, initialValues, visible])
+  }, [form, initialValues, isVisible])
 
   const handleFinish = async (values: EdgeLagFormValues) => {
     setIsSubmitting(true)
@@ -89,7 +88,7 @@ export function EdgeLagDrawer({
       title={isEdit ? 'Edit LAG' : 'Add LAG'}
       placement="right"
       width={420}
-      visible={visible}
+      visible={isVisible}
       onClose={handleClose}
       destroyOnClose
       footer={

@@ -1,20 +1,18 @@
 import { useEffect } from 'react'
 import { Button, Form, Input, Select } from 'antd'
-import { useHistory } from 'react-router-dom'
-import { RoutePath } from '../../../constants'
-import { type Edge, type EdgeFormValues, Venue } from '../../types'
+import { type EdgeFormValues, Venue } from '../../types'
 import { ButtonGroup, FormContainer } from './components'
 
 export interface EdgeFormProps {
-  initialValues?: Partial<Edge>
+  initialValues?: Partial<EdgeFormValues>
   onSubmit: (values: EdgeFormValues) => Promise<void> | void
+  onCancel: () => void
 }
 
 const VENUE_OPTIONS = Object.values(Venue)
 const SERIAL_NUMBER_PATTERN = /^\d{8}$/
 
-export function EdgeForm({ initialValues, onSubmit }: EdgeFormProps) {
-  const history = useHistory()
+export function EdgeForm({ initialValues, onSubmit, onCancel }: EdgeFormProps) {
   const [form] = Form.useForm<EdgeFormValues>()
 
   const isEdit = Boolean(initialValues)
@@ -28,10 +26,7 @@ export function EdgeForm({ initialValues, onSubmit }: EdgeFormProps) {
       venue: initialValues.venue,
       cluster: initialValues.cluster,
       name: initialValues.name,
-      serialNumber:
-        initialValues.serialNumber !== undefined
-          ? String(initialValues.serialNumber)
-          : undefined,
+      serialNumber: initialValues.serialNumber,
       description: initialValues.description,
     })
   }, [form, initialValues])
@@ -45,7 +40,7 @@ export function EdgeForm({ initialValues, onSubmit }: EdgeFormProps) {
   }
 
   const handleCancel = () => {
-    history.push(RoutePath.EDGES)
+    onCancel()
   }
 
   return (

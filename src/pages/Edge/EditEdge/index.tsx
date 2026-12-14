@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { Button, message, Result, Spin } from 'antd'
 import { useHistory, useParams } from 'react-router-dom'
 import { PageBreadcrumb } from '../../../components'
@@ -10,7 +11,7 @@ import {
 import { type EdgeFormValues } from '../../../Edge/types'
 import { getApiErrorMessage } from '../../../Edge/utils'
 import { PageTitle } from './components'
-import { buildUpdateEdgePayload } from './utils'
+import { buildEdgeFormValues, buildUpdateEdgePayload } from './utils'
 
 interface EditEdgeParams {
   edgeId: string
@@ -36,6 +37,11 @@ export function EditEdge() {
   })
   const [updateEdge, { isLoading: isUpdating }] = useUpdateEdgeMutation()
 
+  const formInitialValues = useMemo(
+    () => (edge ? buildEdgeFormValues(edge) : undefined),
+    [edge]
+  )
+
   const handleBackToList = () => {
     history.push(RoutePath.EDGES)
   }
@@ -48,6 +54,7 @@ export function EditEdge() {
       history.push(RoutePath.EDGES)
     } catch (error) {
       message.error(getApiErrorMessage(error, 'Failed to update RUCKUS Edge'))
+      throw error
     }
   }
 
@@ -69,7 +76,11 @@ export function EditEdge() {
         />
       ) : (
         <Spin spinning={isUpdating}>
-          <EdgeForm initialValues={edge} onSubmit={handleSubmit} />
+          <EdgeForm
+            initialValues={formInitialValues}
+            onSubmit={handleSubmit}
+            onCancel={handleBackToList}
+          />
         </Spin>
       )}
     </div>
