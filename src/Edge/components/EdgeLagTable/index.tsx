@@ -1,20 +1,31 @@
-import { useState } from 'react'
-import { Badge, Modal, Table } from 'antd'
-import type { ColumnsType, TablePaginationConfig } from 'antd/lib/table'
+import { useMemo, useState } from 'react'
+import { Badge, Button, message, Modal, Spin, Table } from 'antd'
+import type { ColumnsType } from 'antd/lib/table'
 import { DEFAULT_TABLE_PAGINATION } from '../../../constants'
-import { type EdgeLag, EdgeLagStatus, EdgePortType } from '../../types'
+import {
+  useCreateLagMutation,
+  useDeleteLagsMutation,
+  useGetLagListQuery,
+  useUpdateLagMutation,
+} from '../../services'
+import {
+  type EdgeLag,
+  type EdgeLagFormValues,
+  EdgeLagStatus,
+  EdgePortType,
+} from '../../types'
+import { getApiErrorMessage } from '../../utils'
+import { EdgeLagDrawer } from '../EdgeLagDrawer'
 import {
   ActionBar,
   ActionButton,
+  LagHeaderActions,
   SelectionCount,
   TableWrapper,
 } from './components'
 
 export interface EdgeLagTableProps {
-  dataSource: EdgeLag[]
-  pagination?: false | TablePaginationConfig
-  onEdit?: (record: EdgeLag) => void
-  onDelete?: (lagIds: string[]) => Promise<void> | void
+  edgeId: string
 }
 
 const LAG_STATUS_BADGE_MAP: Record<
@@ -31,26 +42,70 @@ const PORT_TYPE_LABEL_MAP: Record<EdgePortType, string> = {
   [EdgePortType.LAN]: 'LAN',
 }
 
-// Note: comments 參見 EdgeTable
-export function EdgeLagTable({
-  dataSource,
-  pagination = DEFAULT_TABLE_PAGINATION,
-  onEdit,
-  onDelete,
-}: EdgeLagTableProps) {
+// Note: 目前僅於 OverviewTab 使用，故將 LAG CRUD、Add LAG 與 EdgeLagDrawer 內聚於此，僅接收 edgeId 以維持高內聚與精簡 props
+export function EdgeLagTable({ edgeId }: EdgeLagTableProps) {
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([])
   const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false)
+  const [isDrawerVisible, setIsDrawerVisible] = useState(false)
+  const [editingLag, setEditingLag] = useState<EdgeLag | undefined>(undefined)
 
-  const selectedRecords = dataSource.filter((item) =>
+  const { data, isLoading } = useGetLagListQuery(edgeId, { skip: !edgeId })
+  const [createLag] = useCreateLagMutation()
+  const [updateLag] = useUpdateLagMutation()
+  const [deleteLags, { isLoading: isDeleting }] = useDeleteLagsMutation()
+
+  const lags = data?.list ?? []
+  const selectedRecords = lags.filter((item) =>
     selectedRowKeys.includes(item.lagId)
   )
 
-  const handleEditClick = () => {
+  const handleOpenAddLag = () => {
+    setEditingLag(undefined)
+    setIsDrawerVisible(true)
+  }
+
+  const handleOpenEditLag = () => {
     if (selectedRecords.length !== 1) {
       return
     }
-    if (onEdit) {
-      onEdit(selectedRecords[0])
+    setEditingLag(selectedRecords[0])
+    setIsDrawerVisible(true)
+  }
+
+  const handleCloseDrawer = () => {
+    setIsDrawerVisible(false)
+    setEditingLag(undefined)
+  }
+
+  const handleSaveLag = async (values: EdgeLagFormValues) => {
+    const trimmedDescription = values.description?.trim() ?? ''
+
+    try {
+      if (editingLag) {
+        await updateLag({
+          lagId: editingLag.lagId,
+          name: values.name.trim(),
+          description: trimmedDescription,
+          portType: values.portType,
+          macAddress: values.macAddress.trim(),
+          ipAddress: values.ipAddress.trim(),
+        }).unwrap()
+        message.success('LAG updated successfully')
+      } else {
+        await createLag({
+          edgeId,
+          name: values.name.trim(),
+          description: trimmedDescription,
+          portType: values.portType,
+          macAddress: values.macAddress.trim(),
+          ipAddress: values.ipAddress.trim(),
+        }).unwrap()
+        message.success('LAG created successfully')
+      }
+      handleCloseDrawer()
+    } catch (error) {
+      message.error(getApiErrorMessage(error, 'Failed to save LAG'))
+      throw error
     }
   }
 
@@ -63,20 +118,34 @@ export function EdgeLagTable({
 
   const handleConfirmDelete = async () => {
     try {
-      if (onDelete) {
-        const lagIds = selectedRecords.map((item) => item.lagId)
-        await onDelete(lagIds)
-      }
+      const lagIds = selectedRecords.map((item) => item.lagId)
+      await deleteLags(lagIds).unwrap()
+      message.success('LAG deleted successfully')
       setSelectedRowKeys([])
       setIsDeleteModalVisible(false)
-    } catch {
-      // Errors are handled by caller / API layer
+    } catch (error) {
+      message.error(getApiErrorMessage(error, 'Failed to delete LAG'))
     }
   }
 
   const handleCancelDelete = () => {
     setIsDeleteModalVisible(false)
   }
+
+  const drawerInitialValues = useMemo<Partial<EdgeLagFormValues> | undefined>(
+    () =>
+      editingLag
+        ? {
+            name: editingLag.name,
+            description: editingLag.description,
+            portType: editingLag.portType,
+            status: editingLag.status,
+            macAddress: editingLag.macAddress,
+            ipAddress: editingLag.ipAddress,
+          }
+        : undefined,
+    [editingLag]
+  )
 
   const columns: ColumnsType<EdgeLag> = [
     {
@@ -121,6 +190,12 @@ export function EdgeLagTable({
 
   return (
     <TableWrapper>
+      <LagHeaderActions>
+        <Button type="link" onClick={handleOpenAddLag}>
+          Add LAG
+        </Button>
+      </LagHeaderActions>
+
       {selectedRecords.length > 0 && (
         <ActionBar>
           <SelectionCount>{selectedRecords.length} selected</SelectionCount>
@@ -128,7 +203,7 @@ export function EdgeLagTable({
             <ActionButton
               type="button"
               $variant="edit"
-              onClick={handleEditClick}
+              onClick={handleOpenEditLag}
             >
               Edit
             </ActionButton>
@@ -142,16 +217,20 @@ export function EdgeLagTable({
           </ActionButton>
         </ActionBar>
       )}
-      <Table<EdgeLag>
-        rowKey="lagId"
-        columns={columns}
-        dataSource={dataSource}
-        pagination={pagination}
-        rowSelection={{
-          selectedRowKeys,
-          onChange: (keys) => setSelectedRowKeys(keys.map(String)),
-        }}
-      />
+
+      <Spin spinning={isLoading || isDeleting}>
+        <Table<EdgeLag>
+          rowKey="lagId"
+          columns={columns}
+          dataSource={lags}
+          pagination={DEFAULT_TABLE_PAGINATION}
+          rowSelection={{
+            selectedRowKeys,
+            onChange: (keys) => setSelectedRowKeys(keys.map(String)),
+          }}
+        />
+      </Spin>
+
       <Modal
         title="Confirm Deletion"
         visible={isDeleteModalVisible}
@@ -168,6 +247,13 @@ export function EdgeLagTable({
           {selectedRecords.map((item) => item.name).join(', ')})?
         </p>
       </Modal>
+
+      <EdgeLagDrawer
+        isVisible={isDrawerVisible}
+        initialValues={drawerInitialValues}
+        onSubmit={handleSaveLag}
+        onCancel={handleCloseDrawer}
+      />
     </TableWrapper>
   )
 }

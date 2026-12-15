@@ -1,9 +1,10 @@
 import { BrowserRouter, Redirect, Route, Switch } from 'react-router-dom'
 import { AppLayout } from './components'
-import { EdgeDetailTabKey, RoutePath } from './constants'
+import { RoutePath } from './constants'
 import { Dashboard } from './pages/Dashboard'
 import { CreateEdge } from './pages/Edge/CreateEdge'
 import { EdgeDetailsPage } from './pages/Edge/EdgeDetails'
+import { EdgeDetailTabKey } from './pages/Edge/EdgeDetails/constants'
 import { EdgeList } from './pages/Edge/EdgeList'
 import { EditEdge } from './pages/Edge/EditEdge'
 

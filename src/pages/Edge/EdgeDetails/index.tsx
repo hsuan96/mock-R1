@@ -10,7 +10,7 @@ import {
 } from 'antd'
 import { generatePath, useHistory, useParams } from 'react-router-dom'
 import { PageBreadcrumb } from '../../../components'
-import { EdgeDetailTabKey, RoutePath } from '../../../constants'
+import { RoutePath } from '../../../constants'
 import { OverviewTab } from '../../../Edge/components/EdgeDetails/OverviewTab'
 import { useGetEdgeQuery } from '../../../Edge/services'
 import { EdgeStatus } from '../../../Edge/types'
@@ -20,6 +20,7 @@ import {
   PageTitle,
   TitleGroup,
 } from './components'
+import { EdgeDetailTabKey } from './constants'
 
 const { TabPane } = Tabs
 

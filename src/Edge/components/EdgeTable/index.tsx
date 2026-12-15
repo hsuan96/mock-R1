@@ -1,9 +1,14 @@
 import { useMemo, useState } from 'react'
-import { Badge, Modal, Select, Table } from 'antd'
-import type { ColumnsType, TablePaginationConfig } from 'antd/lib/table'
-import { generatePath, Link } from 'react-router-dom'
+import { Badge, message, Modal, Select, Spin, Table } from 'antd'
+import type { ColumnsType } from 'antd/lib/table'
+import { generatePath, Link, useHistory } from 'react-router-dom'
 import { DEFAULT_TABLE_PAGINATION, RoutePath } from '../../../constants'
+import {
+  useDeleteEdgeMutation,
+  useGetEdgeListQuery,
+} from '../../services'
 import { type Edge, EdgeStatus, Venue } from '../../types'
+import { getApiErrorMessage } from '../../utils'
 import {
   ActionBar,
   ActionButton,
@@ -13,16 +18,6 @@ import {
   TableWrapper,
   VenueSelect,
 } from './components'
-
-// Note: dataSrouce, pagination 不需要從 props 來，自己持有就行了
-// onEdit, onDelete 依照 EdgeTable 是否有被複用判斷
-// 若是當前沒被複用可以考慮直接定義在 component 裡，之後有設計變動再改
-export interface EdgeTableProps {
-  dataSource: Edge[]
-  pagination?: false | TablePaginationConfig
-  onEdit?: (edgeId: string) => void
-  onDelete?: (edgeIds: string[]) => Promise<void> | void
-}
 
 const VENUE_OPTIONS = Object.values(Venue)
 
@@ -35,12 +30,12 @@ const STATUS_BADGE_MAP: Record<
   [EdgeStatus.UNKNOWN]: { status: 'default', text: 'Unknown' },
 }
 
-export function EdgeTable({
-  dataSource,
-  pagination = DEFAULT_TABLE_PAGINATION,
-  onEdit,
-  onDelete,
-}: EdgeTableProps) {
+// Note: 目前未跨頁複用，將資料查詢、預設分頁與 Edit/Delete 操作內聚於此以精簡 props；未來若有複用需求再外抽
+export function EdgeTable() {
+  const history = useHistory()
+  const { data, isLoading } = useGetEdgeListQuery()
+  const [deleteEdge, { isLoading: isDeleting }] = useDeleteEdgeMutation()
+
   const [searchText, setSearchText] = useState('')
   const [selectedVenue, setSelectedVenue] = useState<Venue | undefined>(
     undefined
@@ -57,8 +52,9 @@ export function EdgeTable({
   }
 
   const filteredData = useMemo(() => {
+    const edges = data?.list ?? []
     const normalizedSearch = searchText.trim().toLowerCase()
-    return dataSource.filter((edge) => {
+    return edges.filter((edge) => {
       const matchesSearch =
         !normalizedSearch ||
         edge.name.toLowerCase().includes(normalizedSearch) ||
@@ -66,7 +62,7 @@ export function EdgeTable({
       const matchesVenue = !selectedVenue || edge.venue === selectedVenue
       return matchesSearch && matchesVenue
     })
-  }, [dataSource, searchText, selectedVenue])
+  }, [data, searchText, selectedVenue])
 
   const selectedRecords = filteredData.filter((item) =>
     selectedRowKeys.includes(item.edgeId)
@@ -76,9 +72,9 @@ export function EdgeTable({
     if (selectedRecords.length !== 1) {
       return
     }
-    if (onEdit) {
-      onEdit(selectedRecords[0].edgeId)
-    }
+    history.push(
+      generatePath(RoutePath.EDGE_UPDATE, { edgeId: selectedRecords[0].edgeId })
+    )
   }
 
   const handleDeleteClick = () => {
@@ -90,14 +86,13 @@ export function EdgeTable({
 
   const handleConfirmDelete = async () => {
     try {
-      if (onDelete) {
-        const edgeIds = selectedRecords.map((item) => item.edgeId)
-        await onDelete(edgeIds)
-      }
+      const edgeIds = selectedRecords.map((item) => item.edgeId)
+      await deleteEdge(edgeIds).unwrap()
+      message.success('RUCKUS Edge deleted successfully')
       setSelectedRowKeys([])
       setIsDeleteModalVisible(false)
-    } catch {
-      // Errors are handled by caller / API layer
+    } catch (error) {
+      message.error(getApiErrorMessage(error, 'Failed to delete RUCKUS Edge'))
     }
   }
 
@@ -186,16 +181,18 @@ export function EdgeTable({
         </ActionBar>
       )}
 
-      <Table<Edge>
-        rowKey="edgeId"
-        columns={columns}
-        dataSource={filteredData}
-        pagination={pagination}
-        rowSelection={{
-          selectedRowKeys,
-          onChange: (keys) => setSelectedRowKeys(keys.map(String)),
-        }}
-      />
+      <Spin spinning={isLoading || isDeleting}>
+        <Table<Edge>
+          rowKey="edgeId"
+          columns={columns}
+          dataSource={filteredData}
+          pagination={DEFAULT_TABLE_PAGINATION}
+          rowSelection={{
+            selectedRowKeys,
+            onChange: (keys) => setSelectedRowKeys(keys.map(String)),
+          }}
+        />
+      </Spin>
 
       <Modal
         title="Confirm Deletion"

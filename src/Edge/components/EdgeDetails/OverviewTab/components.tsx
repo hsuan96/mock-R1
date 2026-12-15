@@ -33,12 +33,6 @@ export const MetricLabel = styled.span`
   color: rgba(0, 0, 0, 0.65);
 `
 
-export const LagHeaderActions = styled.div`
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 12px;
-`
-
 export const ComingSoonWrapper = styled.div`
   padding: 32px 0;
   text-align: center;
