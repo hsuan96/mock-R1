@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { message } from 'antd'
 import { MemoryRouter, Route } from 'react-router-dom'
-import { RoutePath } from '../../../constants'
+import { EdgeRoutePath } from '../../routes'
 import { renderWithStore } from '../../../test-utils/renderWithStore'
 import { EdgeTable } from './index'
 
@@ -61,11 +61,11 @@ describe('EdgeTable', () => {
 
   it('navigates to Edit Edge when one row is selected and Edit is clicked', async () => {
     renderWithStore(
-      <MemoryRouter initialEntries={[RoutePath.EDGES]}>
-        <Route exact path={RoutePath.EDGES}>
+      <MemoryRouter initialEntries={[EdgeRoutePath.LIST]}>
+        <Route exact path={EdgeRoutePath.LIST}>
           <EdgeTable />
         </Route>
-        <Route exact path={RoutePath.EDGE_UPDATE}>
+        <Route exact path={EdgeRoutePath.UPDATE}>
           <div>Edit Edge Destination</div>
         </Route>
       </MemoryRouter>

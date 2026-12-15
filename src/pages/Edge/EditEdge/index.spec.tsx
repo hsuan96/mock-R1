@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { message } from 'antd'
 import { MemoryRouter, Route } from 'react-router-dom'
 import { RoutePath } from '../../../constants'
+import { EdgeRoutePath } from '../../../Edge/routes'
 import { renderWithStore } from '../../../test-utils/renderWithStore'
 import { EditEdge } from './index'
 
@@ -17,7 +18,7 @@ describe('EditEdge', () => {
 
     renderWithStore(
       <MemoryRouter initialEntries={['/edges/edge-002/update']}>
-        <Route exact path={RoutePath.EDGE_UPDATE} component={EditEdge} />
+        <Route exact path={EdgeRoutePath.UPDATE} component={EditEdge} />
         <Route exact path={RoutePath.EDGES}>
           <div>Edge List Page</div>
         </Route>
@@ -47,7 +48,7 @@ describe('EditEdge', () => {
   it('shows 404 result when edge is not found', async () => {
     renderWithStore(
       <MemoryRouter initialEntries={['/edges/non-existent/update']}>
-        <Route exact path={RoutePath.EDGE_UPDATE} component={EditEdge} />
+        <Route exact path={EdgeRoutePath.UPDATE} component={EditEdge} />
       </MemoryRouter>
     )
 

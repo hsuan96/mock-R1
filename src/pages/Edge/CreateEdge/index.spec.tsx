@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { message } from 'antd'
 import { MemoryRouter, Route } from 'react-router-dom'
 import { RoutePath } from '../../../constants'
+import { EdgeRoutePath } from '../../../Edge/routes'
 import { renderWithStore } from '../../../test-utils/renderWithStore'
 import { CreateEdge } from './index'
 
@@ -12,7 +13,7 @@ describe('CreateEdge', () => {
 
   it('renders breadcrumb and Add RUCKUS Edge heading', () => {
     renderWithStore(
-      <MemoryRouter initialEntries={[RoutePath.EDGE_CREATE]}>
+      <MemoryRouter initialEntries={[EdgeRoutePath.CREATE]}>
         <CreateEdge />
       </MemoryRouter>
     )
@@ -28,8 +29,8 @@ describe('CreateEdge', () => {
 
   it('navigates back to /edges when Cancel is clicked', () => {
     renderWithStore(
-      <MemoryRouter initialEntries={[RoutePath.EDGE_CREATE]}>
-        <Route exact path={RoutePath.EDGE_CREATE} component={CreateEdge} />
+      <MemoryRouter initialEntries={[EdgeRoutePath.CREATE]}>
+        <Route exact path={EdgeRoutePath.CREATE} component={CreateEdge} />
         <Route exact path={RoutePath.EDGES}>
           <div>Edge List Page</div>
         </Route>
@@ -46,8 +47,8 @@ describe('CreateEdge', () => {
       .mockImplementation(jest.fn())
 
     renderWithStore(
-      <MemoryRouter initialEntries={[RoutePath.EDGE_CREATE]}>
-        <Route exact path={RoutePath.EDGE_CREATE} component={CreateEdge} />
+      <MemoryRouter initialEntries={[EdgeRoutePath.CREATE]}>
+        <Route exact path={EdgeRoutePath.CREATE} component={CreateEdge} />
         <Route exact path={RoutePath.EDGES}>
           <div>Edge List Page</div>
         </Route>

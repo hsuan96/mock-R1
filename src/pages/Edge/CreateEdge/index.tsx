@@ -2,7 +2,8 @@ import { message, Spin } from 'antd'
 import { useHistory } from 'react-router-dom'
 import { PageBreadcrumb } from '../../../components'
 import { RoutePath } from '../../../constants'
-import { EdgeForm } from '../../../Edge/components/EdgeForm'
+import { EdgeForm } from '../../../Edge/components'
+import { EdgeRoutePath } from '../../../Edge/routes'
 import { useCreateEdgeMutation } from '../../../Edge/services'
 import { type EdgeFormValues } from '../../../Edge/types'
 import { getApiErrorMessage } from '../../../Edge/utils'
@@ -16,7 +17,7 @@ const BREADCRUMB_ITEMS = [
     path: RoutePath.EDGES,
   },
   {
-    key: RoutePath.EDGE_CREATE,
+    key: EdgeRoutePath.CREATE,
     label: 'Add RUCKUS Edge',
   },
 ]

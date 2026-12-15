@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import { Badge, message, Modal, Select, Spin, Table } from 'antd'
 import type { ColumnsType } from 'antd/lib/table'
-import { generatePath, Link, useHistory } from 'react-router-dom'
-import { DEFAULT_TABLE_PAGINATION, RoutePath } from '../../../constants'
+import { Link, useHistory } from 'react-router-dom'
+import { DEFAULT_TABLE_PAGINATION } from '../../../constants'
+import { getEdgeDetailsPath, getEdgeUpdatePath } from '../../routes'
 import {
   useDeleteEdgeMutation,
   useGetEdgeListQuery,
@@ -72,9 +73,7 @@ export function EdgeTable() {
     if (selectedRecords.length !== 1) {
       return
     }
-    history.push(
-      generatePath(RoutePath.EDGE_UPDATE, { edgeId: selectedRecords[0].edgeId })
-    )
+    history.push(getEdgeUpdatePath(selectedRecords[0].edgeId))
   }
 
   const handleDeleteClick = () => {
@@ -106,11 +105,7 @@ export function EdgeTable() {
       dataIndex: 'name',
       key: 'name',
       render: (name: string, record: Edge) => (
-        <Link
-          to={generatePath(RoutePath.EDGE_DETAILS, { edgeId: record.edgeId })}
-        >
-          {name}
-        </Link>
+        <Link to={getEdgeDetailsPath(record.edgeId)}>{name}</Link>
       ),
     },
     {

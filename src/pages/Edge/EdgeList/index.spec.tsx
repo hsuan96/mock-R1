@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { message } from 'antd'
 import { MemoryRouter, Route } from 'react-router-dom'
 import { RoutePath } from '../../../constants'
+import { EdgeRoutePath } from '../../../Edge/routes'
 import { renderWithStore } from '../../../test-utils/renderWithStore'
 import { EdgeList } from './index'
 
@@ -32,7 +33,7 @@ describe('EdgeList', () => {
     renderWithStore(
       <MemoryRouter initialEntries={[RoutePath.EDGES]}>
         <Route exact path={RoutePath.EDGES} component={EdgeList} />
-        <Route exact path={RoutePath.EDGE_CREATE}>
+        <Route exact path={EdgeRoutePath.CREATE}>
           <div>Create Edge Destination</div>
         </Route>
       </MemoryRouter>

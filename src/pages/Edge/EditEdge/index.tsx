@@ -3,7 +3,8 @@ import { Button, message, Result, Spin } from 'antd'
 import { useHistory, useParams } from 'react-router-dom'
 import { PageBreadcrumb } from '../../../components'
 import { RoutePath } from '../../../constants'
-import { EdgeForm } from '../../../Edge/components/EdgeForm'
+import { EdgeForm } from '../../../Edge/components'
+import { EdgeRoutePath } from '../../../Edge/routes'
 import {
   useGetEdgeQuery,
   useUpdateEdgeMutation,
@@ -24,7 +25,7 @@ const BREADCRUMB_ITEMS = [
     path: RoutePath.EDGES,
   },
   {
-    key: RoutePath.EDGE_UPDATE,
+    key: EdgeRoutePath.UPDATE,
     label: 'Edit RUCKUS Edge',
   },
 ]
@@ -58,13 +59,13 @@ export function EditEdge() {
     }
   }
 
-  return (
-    <div>
-      <PageBreadcrumb items={BREADCRUMB_ITEMS} />
-      <PageTitle level={2}>Edit RUCKUS Edge</PageTitle>
-      {isLoading ? (
-        <Spin />
-      ) : isError || !edge ? (
+  const renderContent = () => {
+    if (isLoading) {
+      return <Spin />
+    }
+
+    if (isError || !edge) {
+      return (
         <Result
           status="404"
           title="Edge not found"
@@ -74,15 +75,25 @@ export function EditEdge() {
             </Button>
           }
         />
-      ) : (
-        <Spin spinning={isUpdating}>
-          <EdgeForm
-            initialValues={formInitialValues}
-            onSubmit={handleSubmit}
-            onCancel={handleBackToList}
-          />
-        </Spin>
-      )}
+      )
+    }
+
+    return (
+      <Spin spinning={isUpdating}>
+        <EdgeForm
+          initialValues={formInitialValues}
+          onSubmit={handleSubmit}
+          onCancel={handleBackToList}
+        />
+      </Spin>
+    )
+  }
+
+  return (
+    <div>
+      <PageBreadcrumb items={BREADCRUMB_ITEMS} />
+      <PageTitle level={2}>Edit RUCKUS Edge</PageTitle>
+      {renderContent()}
     </div>
   )
 }

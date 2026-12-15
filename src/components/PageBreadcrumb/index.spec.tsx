@@ -7,7 +7,7 @@ describe('PageBreadcrumb', () => {
   it('renders breadcrumb items with links when path is provided', () => {
     const items = [
       { key: RoutePath.EDGES, label: 'RUCKUS Edge', path: RoutePath.EDGES },
-      { key: RoutePath.EDGE_CREATE, label: 'Create Edge' },
+      { key: '/edges/create', label: 'Create Edge' },
     ]
 
     render(

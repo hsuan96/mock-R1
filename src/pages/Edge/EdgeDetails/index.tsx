@@ -8,10 +8,11 @@ import {
   Spin,
   Tabs,
 } from 'antd'
-import { generatePath, useHistory, useParams } from 'react-router-dom'
+import { Redirect, useHistory, useParams } from 'react-router-dom'
 import { PageBreadcrumb } from '../../../components'
 import { RoutePath } from '../../../constants'
-import { OverviewTab } from '../../../Edge/components/EdgeDetails/OverviewTab'
+import { OverviewTab } from '../../../Edge/components'
+import { getEdgeDetailsPath } from '../../../Edge/routes'
 import { useGetEdgeQuery } from '../../../Edge/services'
 import { EdgeStatus } from '../../../Edge/types'
 import {
@@ -51,22 +52,23 @@ export function EdgeDetailsPage() {
     skip: !edgeId,
   })
 
-  const activeTab = VALID_TABS.includes(tabName as EdgeDetailTabKey)
-    ? (tabName as EdgeDetailTabKey)
-    : EdgeDetailTabKey.OVERVIEW
+  const isValidTab = VALID_TABS.includes(tabName as EdgeDetailTabKey)
 
   const handleTabChange = (nextTab: string) => {
-    history.push(
-      generatePath(RoutePath.EDGE_DETAILS_TAB, {
-        edgeId,
-        tabName: nextTab,
-      })
-    )
+    history.push(getEdgeDetailsPath(edgeId, nextTab))
   }
 
   const handleBackToList = () => {
     history.push(RoutePath.EDGES)
   }
+
+  if (!tabName || !isValidTab) {
+    return (
+      <Redirect to={getEdgeDetailsPath(edgeId, EdgeDetailTabKey.OVERVIEW)} />
+    )
+  }
+
+  const activeTab = tabName as EdgeDetailTabKey
 
   if (isLoading) {
     return <Spin />

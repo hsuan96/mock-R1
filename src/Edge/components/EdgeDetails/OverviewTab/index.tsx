@@ -9,9 +9,16 @@ import {
   PortsCount,
   PortsLabel,
 } from './components'
-import { EdgeOverviewSubTabKey } from './constants'
 
 const { TabPane } = Tabs
+
+// Note: EdgeOverviewSubTabKey 僅供 OverviewTab 使用，故內聚於元件主檔管理
+enum EdgeOverviewSubTabKey {
+  MONITOR = 'monitor',
+  PORTS = 'ports',
+  LAGS = 'lags',
+  SUB_INTERFACES = 'sub-interfaces',
+}
 
 export interface OverviewTabProps {
   edgeId: string
