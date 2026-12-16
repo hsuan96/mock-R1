@@ -24,7 +24,7 @@ import {
   TableWrapper,
 } from './components'
 
-export interface EdgeLagTableProps {
+interface EdgeLagTableProps {
   edgeId: string
 }
 

@@ -3,7 +3,6 @@ import { useHistory } from 'react-router-dom'
 import { PageBreadcrumb } from '../../../components'
 import { RoutePath } from '../../../constants'
 import { EdgeForm } from '../../../Edge/components'
-import { EdgeRoutePath } from '../../../Edge/routes'
 import { useCreateEdgeMutation } from '../../../Edge/services'
 import { type EdgeFormValues } from '../../../Edge/types'
 import { getApiErrorMessage } from '../../../Edge/utils'
@@ -15,10 +14,6 @@ const BREADCRUMB_ITEMS = [
     key: RoutePath.EDGES,
     label: 'RUCKUS Edges',
     path: RoutePath.EDGES,
-  },
-  {
-    key: EdgeRoutePath.CREATE,
-    label: 'Add RUCKUS Edge',
   },
 ]
 

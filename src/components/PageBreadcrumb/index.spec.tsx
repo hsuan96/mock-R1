@@ -20,4 +20,14 @@ describe('PageBreadcrumb', () => {
     expect(edgeLink).toHaveAttribute('href', RoutePath.EDGES)
     expect(screen.getByText('Create Edge')).toBeInTheDocument()
   })
+
+  it('renders nothing when items is empty', () => {
+    const { container } = render(
+      <MemoryRouter>
+        <PageBreadcrumb items={[]} />
+      </MemoryRouter>
+    )
+
+    expect(container).toBeEmptyDOMElement()
+  })
 })

@@ -1,11 +1,17 @@
-import { Button, Col, Progress, Row, Statistic, Tabs } from 'antd'
+import { useContext } from 'react'
+import { Col, Progress, Row, Tabs } from 'antd'
+import { ThemeColor } from '../../../../constants'
 import { EdgeLagTable } from '../../EdgeLagTable'
+import { EdgeDetailContext } from '../EdgeDetailContext'
 import {
   AlarmCheckCircle,
   ComingSoonWrapper,
   MetricCenter,
   MetricLabel,
   MetricsCard,
+  MetricStatistic,
+  MoreDetailsButton,
+  OverviewSubTabs,
   PortsCount,
   PortsLabel,
 } from './components'
@@ -20,18 +26,36 @@ enum EdgeOverviewSubTabKey {
   SUB_INTERFACES = 'sub-interfaces',
 }
 
-export interface OverviewTabProps {
-  edgeId: string
-}
+export function OverviewTab() {
+  const edge = useContext(EdgeDetailContext)
 
-export function OverviewTab({ edgeId }: OverviewTabProps) {
+  if (!edge) {
+    return null
+  }
+
   return (
     <div>
       <MetricsCard bordered={false}>
         <Row gutter={[16, 16]} align="middle">
           <Col xs={24} sm={12} md={4}>
             <MetricCenter>
-              <AlarmCheckCircle aria-hidden="true">✓</AlarmCheckCircle>
+              <AlarmCheckCircle aria-hidden="true">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M3.5 8.5L6.5 11.5L12.5 4.5"
+                    stroke="#ffffff"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </AlarmCheckCircle>
               <MetricLabel>No active alarms</MetricLabel>
             </MetricCenter>
           </Col>
@@ -40,8 +64,9 @@ export function OverviewTab({ edgeId }: OverviewTabProps) {
               <Progress
                 type="circle"
                 percent={100}
-                width={80}
-                strokeColor="#52c41a"
+                width={96}
+                strokeWidth={7}
+                strokeColor={ThemeColor.SUCCESS}
                 format={() => (
                   <div>
                     <PortsLabel>Ports</PortsLabel>
@@ -53,28 +78,36 @@ export function OverviewTab({ edgeId }: OverviewTabProps) {
           </Col>
           <Col xs={24} sm={12} md={4}>
             <MetricCenter>
-              <Statistic title="Storage Usage" value="27.3" suffix="GB (7%)" />
+              <MetricStatistic
+                title="Storage Usage"
+                value="27.3"
+                suffix="GB (7%)"
+              />
             </MetricCenter>
           </Col>
           <Col xs={24} sm={12} md={4}>
             <MetricCenter>
-              <Statistic title="Memory Usage" value="5.86" suffix="GB (13%)" />
+              <MetricStatistic
+                title="Memory Usage"
+                value="5.86"
+                suffix="GB (13%)"
+              />
             </MetricCenter>
           </Col>
           <Col xs={24} sm={12} md={4}>
             <MetricCenter>
-              <Statistic title="CPU Usage" value={18} suffix="%" />
+              <MetricStatistic title="CPU Usage" value={18} suffix="%" />
             </MetricCenter>
           </Col>
           <Col xs={24} sm={12} md={4}>
             <MetricCenter>
-              <Button type="link">More Details</Button>
+              <MoreDetailsButton type="link">More Details</MoreDetailsButton>
             </MetricCenter>
           </Col>
         </Row>
       </MetricsCard>
 
-      <Tabs defaultActiveKey={EdgeOverviewSubTabKey.LAGS}>
+      <OverviewSubTabs defaultActiveKey={EdgeOverviewSubTabKey.LAGS}>
         <TabPane tab="Monitor" key={EdgeOverviewSubTabKey.MONITOR}>
           <ComingSoonWrapper>Coming Soon...</ComingSoonWrapper>
         </TabPane>
@@ -82,12 +115,12 @@ export function OverviewTab({ edgeId }: OverviewTabProps) {
           <ComingSoonWrapper>Coming Soon...</ComingSoonWrapper>
         </TabPane>
         <TabPane tab="LAGs" key={EdgeOverviewSubTabKey.LAGS}>
-          <EdgeLagTable edgeId={edgeId} />
+          <EdgeLagTable edgeId={edge.edgeId} />
         </TabPane>
         <TabPane tab="Sub-Interfaces" key={EdgeOverviewSubTabKey.SUB_INTERFACES}>
           <ComingSoonWrapper>Coming Soon...</ComingSoonWrapper>
         </TabPane>
-      </Tabs>
+      </OverviewSubTabs>
     </div>
   )
 }

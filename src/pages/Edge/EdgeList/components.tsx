@@ -1,5 +1,6 @@
-import { Typography } from 'antd'
+import { Button, Typography } from 'antd'
 import styled from 'styled-components'
+import { pageTitleStyle, primaryButtonStyle } from '../../../styles'
 
 const { Title } = Typography
 
@@ -11,7 +12,12 @@ export const HeaderRow = styled.div`
 `
 
 export const PageTitle = styled(Title)`
+  ${pageTitleStyle}
   && {
     margin-bottom: 0;
   }
+`
+
+export const AddButton = styled(Button)`
+  ${primaryButtonStyle}
 `

@@ -1,21 +1,17 @@
 import { Typography } from 'antd'
-import { PageBreadcrumb } from '../../components'
-import { RoutePath } from '../../constants'
+import styled from 'styled-components'
+import { pageTitleStyle } from '../../styles'
 
 const { Title } = Typography
 
-const BREADCRUMB_ITEMS = [
-  {
-    key: RoutePath.DASHBOARD,
-    label: 'Dashboard',
-  },
-]
+const PageTitle = styled(Title)`
+  ${pageTitleStyle}
+`
 
 export function Dashboard() {
   return (
     <div>
-      <PageBreadcrumb items={BREADCRUMB_ITEMS} />
-      <Title level={2}>Dashboard</Title>
+      <PageTitle level={2}>Dashboard</PageTitle>
     </div>
   )
 }

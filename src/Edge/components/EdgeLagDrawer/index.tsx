@@ -7,7 +7,7 @@ import {
 } from '../../types'
 import { DrawerFooter } from './components'
 
-export interface EdgeLagDrawerProps {
+interface EdgeLagDrawerProps {
   isVisible: boolean
   initialValues?: Partial<EdgeLagFormValues>
   onSubmit: (values: EdgeLagFormValues) => Promise<void> | void

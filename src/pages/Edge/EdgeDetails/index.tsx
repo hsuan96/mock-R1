@@ -1,29 +1,32 @@
-import {
-  Badge,
-  Button,
-  Dropdown,
-  Menu,
-  Result,
-  Space,
-  Spin,
-  Tabs,
-} from 'antd'
+import { Button, Dropdown, Menu, Result, Space, Spin, Tabs } from 'antd'
 import { Redirect, useHistory, useParams } from 'react-router-dom'
 import { PageBreadcrumb } from '../../../components'
 import { RoutePath } from '../../../constants'
 import { OverviewTab } from '../../../Edge/components'
+import { EdgeDetailContext } from '../../../Edge/components/EdgeDetails/EdgeDetailContext'
 import { getEdgeDetailsPath } from '../../../Edge/routes'
 import { useGetEdgeQuery } from '../../../Edge/services'
 import { EdgeStatus } from '../../../Edge/types'
 import {
   ComingSoonWrapper,
+  ConfigureButton,
+  DetailTabs,
   HeaderRow,
   PageTitle,
+  StatusBadge,
   TitleGroup,
 } from './components'
 import { EdgeDetailTabKey } from './constants'
 
 const { TabPane } = Tabs
+
+const BREADCRUMB_ITEMS = [
+  {
+    key: RoutePath.EDGES,
+    label: 'RUCKUS Edges',
+    path: RoutePath.EDGES,
+  },
+]
 
 interface EdgeDetailsParams {
   edgeId: string
@@ -88,47 +91,37 @@ export function EdgeDetailsPage() {
     )
   }
 
-  const breadcrumbItems = [
-    {
-      key: RoutePath.EDGES,
-      label: 'RUCKUS Edges',
-      path: RoutePath.EDGES,
-    },
-    {
-      key: edge.edgeId,
-      label: edge.name,
-    },
-  ]
-
   return (
     <div>
-      <PageBreadcrumb items={breadcrumbItems} />
+      <PageBreadcrumb items={BREADCRUMB_ITEMS} />
       <HeaderRow>
         <TitleGroup>
           <PageTitle level={2}>{edge.name}</PageTitle>
-          <Badge status={STATUS_DOT_MAP[edge.status] ?? 'default'} />
+          <StatusBadge status={STATUS_DOT_MAP[edge.status] ?? 'default'} />
         </TitleGroup>
         <Space>
           <Button>Last 24 Hours</Button>
           <Dropdown overlay={moreActionsMenu}>
             <Button>More Actions</Button>
           </Dropdown>
-          <Button type="primary">Configure</Button>
+          <ConfigureButton type="primary">Configure</ConfigureButton>
         </Space>
       </HeaderRow>
 
       {/* Note: Tabs 的管理最終以 R1 convention 為準 */}
-      <Tabs activeKey={activeTab} onChange={handleTabChange}>
-        <TabPane tab="Overview" key={EdgeDetailTabKey.OVERVIEW}>
-          <OverviewTab edgeId={edge.edgeId} />
-        </TabPane>
-        <TabPane tab="Management" key={EdgeDetailTabKey.MANAGEMENT}>
-          <ComingSoonWrapper>Coming Soon...</ComingSoonWrapper>
-        </TabPane>
-        <TabPane tab="Configuration" key={EdgeDetailTabKey.CONFIGURATION}>
-          <ComingSoonWrapper>Coming Soon...</ComingSoonWrapper>
-        </TabPane>
-      </Tabs>
+      <EdgeDetailContext.Provider value={edge}>
+        <DetailTabs activeKey={activeTab} onChange={handleTabChange}>
+          <TabPane tab="Overview" key={EdgeDetailTabKey.OVERVIEW}>
+            <OverviewTab />
+          </TabPane>
+          <TabPane tab="Management" key={EdgeDetailTabKey.MANAGEMENT}>
+            <ComingSoonWrapper>Coming Soon...</ComingSoonWrapper>
+          </TabPane>
+          <TabPane tab="Configuration" key={EdgeDetailTabKey.CONFIGURATION}>
+            <ComingSoonWrapper>Coming Soon...</ComingSoonWrapper>
+          </TabPane>
+        </DetailTabs>
+      </EdgeDetailContext.Provider>
     </div>
   )
 }
