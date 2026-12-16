@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Button, Form, Input, Select } from 'antd'
+import { useGetEdgeClusterListQuery } from '../../services'
 import { type EdgeFormValues, Venue } from '../../types'
 import { ButtonGroup, FormContainer } from './components'
 
@@ -14,6 +15,9 @@ const SERIAL_NUMBER_PATTERN = /^\d{8}$/
 
 export function EdgeForm({ initialValues, onSubmit, onCancel }: EdgeFormProps) {
   const [form] = Form.useForm<EdgeFormValues>()
+  const { data: clusterResult, isLoading: isClustersLoading } =
+    useGetEdgeClusterListQuery()
+  const clusters = clusterResult?.list ?? []
 
   const isEdit = Boolean(initialValues)
   const submitText = isEdit ? 'Save' : 'Add'
@@ -24,7 +28,7 @@ export function EdgeForm({ initialValues, onSubmit, onCancel }: EdgeFormProps) {
     }
     form.setFieldsValue({
       venue: initialValues.venue,
-      cluster: initialValues.cluster,
+      clusterId: initialValues.clusterId,
       name: initialValues.name,
       serialNumber: initialValues.serialNumber,
       description: initialValues.description,
@@ -64,8 +68,22 @@ export function EdgeForm({ initialValues, onSubmit, onCancel }: EdgeFormProps) {
           </Select>
         </Form.Item>
 
-        <Form.Item label="Cluster" name="cluster">
-          <Input placeholder="Enter Cluster name" />
+        <Form.Item
+          label="Cluster"
+          name="clusterId"
+          rules={[{ required: true, message: 'please select Cluster' }]}
+        >
+          <Select
+            placeholder="Select Cluster"
+            disabled={isEdit}
+            loading={isClustersLoading}
+          >
+            {clusters.map((cluster) => (
+              <Select.Option key={cluster.clusterId} value={cluster.clusterId}>
+                {cluster.name}
+              </Select.Option>
+            ))}
+          </Select>
         </Form.Item>
 
         <Form.Item

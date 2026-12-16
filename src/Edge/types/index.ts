@@ -35,7 +35,7 @@ export enum EdgeClusterStatus {
 export interface EdgeCluster {
   clusterId: string
   name: string
-  status
+  status: EdgeClusterStatus
 }
 
 export interface Edge {
@@ -53,7 +53,7 @@ export interface Edge {
 // Note: 這個通常定義在form同一個檔案裡
 export interface EdgeFormValues {
   venue: Venue
-  cluster?: string
+  clusterId: string
   name: string
   serialNumber: string
   description?: string

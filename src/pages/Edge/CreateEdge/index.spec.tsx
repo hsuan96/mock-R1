@@ -55,8 +55,12 @@ describe('CreateEdge', () => {
       </MemoryRouter>
     )
 
-    fireEvent.mouseDown(screen.getByRole('combobox'))
+    const comboboxes = screen.getAllByRole('combobox')
+    fireEvent.mouseDown(comboboxes[0])
     fireEvent.click(screen.getByTitle('Taipei'))
+
+    fireEvent.mouseDown(comboboxes[1])
+    fireEvent.click(await screen.findByTitle('Edge-Cluster-001'))
 
     fireEvent.change(screen.getByPlaceholderText('Enter RUCKUS Edge Name'), {
       target: { value: 'Ruckus Edge144' },

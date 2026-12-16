@@ -11,7 +11,7 @@ describe('EdgeList', () => {
     jest.restoreAllMocks()
   })
 
-  it('renders RUCKUS Edge heading, filter bar, and data from edgeApi', async () => {
+  it('renders RUCKUS Edge heading, filter bar, and expandable cluster data', async () => {
     renderWithStore(
       <MemoryRouter initialEntries={[RoutePath.EDGES]}>
         <EdgeList />
@@ -25,8 +25,14 @@ describe('EdgeList', () => {
       screen.getByPlaceholderText('Search RUCKUS Edge')
     ).toBeInTheDocument()
 
+    expect(await screen.findByText('Edge-Cluster-001')).toBeInTheDocument()
+    expect(screen.getByText('Edge-Cluster-002')).toBeInTheDocument()
+    expect(screen.queryByText('Taipei-Edge-001')).not.toBeInTheDocument()
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Expand Edge-Cluster-001' })
+    )
     expect(await screen.findByText('Taipei-Edge-001')).toBeInTheDocument()
-    expect(screen.getByText('Taichung-Edge-001')).toBeInTheDocument()
   })
 
   it('navigates to Create Edge when Add button is clicked', () => {
@@ -50,13 +56,13 @@ describe('EdgeList', () => {
       </MemoryRouter>
     )
 
-    expect(await screen.findByText('Taipei-Edge-001')).toBeInTheDocument()
+    expect(await screen.findByText('Edge-Cluster-001')).toBeInTheDocument()
 
     const searchInput = screen.getByPlaceholderText('Search RUCKUS Edge')
     fireEvent.change(searchInput, { target: { value: 'Taichung-Edge-001' } })
 
     expect(screen.getByText('Taichung-Edge-001')).toBeInTheDocument()
-    expect(screen.queryByText('Taipei-Edge-001')).not.toBeInTheDocument()
+    expect(screen.queryByText('Edge-Cluster-001')).not.toBeInTheDocument()
   })
 
   it('filters edges locally by Venue enum', async () => {
@@ -66,7 +72,7 @@ describe('EdgeList', () => {
       </MemoryRouter>
     )
 
-    expect(await screen.findByText('Taipei-Edge-001')).toBeInTheDocument()
+    expect(await screen.findByText('Edge-Cluster-001')).toBeInTheDocument()
 
     const selectTrigger = screen.getByRole('combobox')
     fireEvent.mouseDown(selectTrigger)
@@ -74,7 +80,7 @@ describe('EdgeList', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Taichung-Edge-001')).toBeInTheDocument()
-      expect(screen.queryByText('Taipei-Edge-001')).not.toBeInTheDocument()
+      expect(screen.queryByText('Edge-Cluster-001')).not.toBeInTheDocument()
     })
   })
 
@@ -89,6 +95,10 @@ describe('EdgeList', () => {
       </MemoryRouter>
     )
 
+    expect(await screen.findByText('Edge-Cluster-001')).toBeInTheDocument()
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Expand Edge-Cluster-001' })
+    )
     expect(await screen.findByText('Taipei-Edge-001')).toBeInTheDocument()
 
     const checkboxes = screen.getAllByRole('checkbox')

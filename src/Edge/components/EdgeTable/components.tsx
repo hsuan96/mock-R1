@@ -48,3 +48,31 @@ export const ActionButton = styled.button<{ $variant: 'edit' | 'delete' }>`
     text-decoration: underline;
   }
 `
+
+export const ExpandButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  padding: 0;
+  border: 1px solid #8c8c8c;
+  border-radius: 2px;
+  background: #ffffff;
+  color: #595959;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover {
+    border-color: #1890ff;
+    color: #1890ff;
+  }
+`
+
+export const ExpandSpacer = styled.span`
+  display: inline-block;
+  width: 16px;
+  height: 1px;
+`

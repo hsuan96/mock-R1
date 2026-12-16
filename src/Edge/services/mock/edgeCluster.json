@@ -8,7 +8,7 @@
       {
         "clusterId": "cluster-002",
         "name": "Edge-Cluster-002",
-        "status": "Ready"
+        "status": "ready"
       },
       {
         "clusterId": "cluster-003",
@@ -18,7 +18,7 @@
       {
         "clusterId": "cluster-004",
         "name": "Edge-Cluster-004",
-        "status": "Ready"
+        "status": "ready"
       }
     ]
   }

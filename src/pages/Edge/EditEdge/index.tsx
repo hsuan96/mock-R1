@@ -48,8 +48,11 @@ export function EditEdge() {
   }
 
   const handleSubmit = async (values: EdgeFormValues) => {
+    if (!edge) {
+      return
+    }
     try {
-      const payload = buildUpdateEdgePayload(edgeId, values)
+      const payload = buildUpdateEdgePayload(edge, values)
       await updateEdge(payload).unwrap()
       message.success('RUCKUS Edge updated successfully')
       history.push(RoutePath.EDGES)
