@@ -3,17 +3,20 @@ import { ApiTag } from '../../constants'
 import {
   type Edge,
   type EdgeLag,
+  type EdgeCluster,
+  type PageResult,
   EdgeLagStatus,
   EdgePortType,
   EdgeStatus,
-  type PageResult,
   Venue,
 } from '../types'
+import edgeClustersMockData from './mock/edgeCluster.json'
 import edgesMockData from './mock/edge.json'
 import lagMockData from './mock/lags.json'
 
 let mockEdgeList = [...edgesMockData.data] as Edge[]
 let mockLagList = [...lagMockData.data] as EdgeLag[]
+const mockEdgeClusters = [...edgeClustersMockData.data] as EdgeCluster[]
 let tempIndex = 0
 const VALID_VENUES = [Venue.Taipei, Venue.Taichung, Venue.KaohSiung]
 const VALID_PORT_TYPES = [EdgePortType.LAN, EdgePortType.WAN]
@@ -23,6 +26,16 @@ export const edgeApi = createApi({
   baseQuery: fakeBaseQuery(),
   tagTypes: [ApiTag.EDGE, ApiTag.EDGE_LAG],
   endpoints: (builder) => ({
+    getEdgeClusterList: builder.query<PageResult<EdgeCluster>, void>({
+      async queryFn() {
+        return {
+          data: {
+            list: mockEdgeClusters,
+            total: mockEdgeClusters.length
+          }
+        }
+      }
+    }),
     getEdgeList: builder.query<PageResult<Edge>, void>({
       async queryFn() {
         return {
@@ -70,6 +83,7 @@ export const edgeApi = createApi({
           {
             ...params,
             edgeId: tempIndex.toString(),
+            clusterId: mockEdgeClusters[3].clusterId,
             status: EdgeStatus.UP,
           },
         ]
@@ -119,12 +133,14 @@ export const edgeApi = createApi({
           if (edge.edgeId !== params.edgeId) return edge
           return {
             edgeId: edge.edgeId,
+            clusterId: edge.clusterId,
             status: edge.status,
             name: params.name ?? edge.name,
             venue: params.venue ?? edge.venue,
-            cluster: params.cluster ?? edge.cluster,
             serialNumber: params.serialNumber ?? edge.serialNumber,
             description: params.description ?? edge.description,
+            model: params.model ?? edge.model,
+            ip: params.ip ?? edge.ip
           }
         })
         return { data: { success: true } }
@@ -257,6 +273,7 @@ export const edgeApi = createApi({
 })
 
 export const {
+  useGetEdgeClusterListQuery,
   useGetEdgeQuery,
   useGetEdgeListQuery,
   useLazyGetEdgeQuery,

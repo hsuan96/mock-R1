@@ -26,16 +26,31 @@ export enum EdgeLagStatus {
   UNKNOWN = 'unknown',
 }
 
+export enum EdgeClusterStatus {
+  SINGLE_NODE = 'singleNode',
+  READY = 'ready',
+  DISCONNECTED = 'disconnected'
+}
+
+export interface EdgeCluster {
+  clusterId: string
+  name: string
+  status
+}
+
 export interface Edge {
   edgeId: string
+  clusterId: string
   venue: Venue
-  cluster?: string
   name: string
   serialNumber: number
   description: string
   status: EdgeStatus
+  model: string
+  ip: string
 }
 
+// Note: 這個通常定義在form同一個檔案裡
 export interface EdgeFormValues {
   venue: Venue
   cluster?: string

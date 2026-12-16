@@ -2,163 +2,58 @@
     "data": [
       {
         "edgeId": "edge-001",
+        "clusterId": "cluster-001",
         "venue": "Taipei",
         "name": "Taipei-Edge-001",
         "serialNumber": 10000001,
         "description": "Main office edge device",
-        "status": "up"
+        "status": "up",
+        "model": "E144",
+        "ip": "192.0.2.1"
       },
       {
         "edgeId": "edge-002",
+        "clusterId": "cluster-002",
         "venue": "Taichung",
         "name": "Taichung-Edge-001",
         "serialNumber": 10000002,
         "description": "Branch office edge device",
-        "status": "up"
+        "status": "up",
+        "model": "E114",
+        "ip": "198.51.100.42"
       },
       {
         "edgeId": "edge-003",
+        "clusterId": "cluster-002",
         "venue": "KaohSiung",
         "name": "Kaohsiung-Edge-001",
         "serialNumber": 10000003,
         "description": "Regional edge device",
-        "status": "down"
+        "status": "down",
+        "model": "E144",
+        "ip": "203.0.113.99"
       },
       {
         "edgeId": "edge-004",
+        "clusterId": "cluster-002",
         "venue": "Taipei",
         "name": "Taipei-Edge-002",
         "serialNumber": 10000004,
         "description": "Conference room edge device",
-        "status": "up"
+        "status": "up",
+        "model": "E144",
+        "ip": "192.168.1.10"
       },
       {
         "edgeId": "edge-005",
+        "clusterId": "cluster-003",
         "venue": "Taichung",
         "name": "Taichung-Edge-002",
         "serialNumber": 10000005,
         "description": "Warehouse edge device",
-        "status": "unknown"
-      },
-      {
-        "edgeId": "edge-006",
-        "venue": "KaohSiung",
-        "name": "Kaohsiung-Edge-002",
-        "serialNumber": 10000006,
-        "description": "Office network edge device",
-        "status": "up"
-      },
-      {
-        "edgeId": "edge-007",
-        "venue": "Taipei",
-        "name": "Taipei-Edge-003",
-        "serialNumber": 10000007,
-        "description": "Floor 1 edge device",
-        "status": "up"
-      },
-      {
-        "edgeId": "edge-008",
-        "venue": "Taichung",
-        "name": "Taichung-Edge-003",
-        "serialNumber": 10000008,
-        "description": "Floor 2 edge device",
-        "status": "down"
-      },
-      {
-        "edgeId": "edge-009",
-        "venue": "KaohSiung",
-        "name": "Kaohsiung-Edge-003",
-        "serialNumber": 10000009,
-        "description": "Production network edge device",
-        "status": "up"
-      },
-      {
-        "edgeId": "edge-010",
-        "venue": "Taipei",
-        "name": "Taipei-Edge-004",
-        "serialNumber": 10000010,
-        "description": "Data center edge device",
-        "status": "unknown"
-      },
-      {
-        "edgeId": "edge-011",
-        "venue": "Taichung",
-        "name": "Taichung-Edge-004",
-        "serialNumber": 10000011,
-        "description": "Meeting room edge device",
-        "status": "up"
-      },
-      {
-        "edgeId": "edge-012",
-        "venue": "KaohSiung",
-        "name": "Kaohsiung-Edge-004",
-        "serialNumber": 10000012,
-        "description": "Branch network edge device",
-        "status": "up"
-      },
-      {
-        "edgeId": "edge-013",
-        "venue": "Taipei",
-        "name": "Taipei-Edge-005",
-        "serialNumber": 10000013,
-        "description": "Floor 3 edge device",
-        "status": "down"
-      },
-      {
-        "edgeId": "edge-014",
-        "venue": "Taichung",
-        "name": "Taichung-Edge-005",
-        "serialNumber": 10000014,
-        "description": "Network gateway edge device",
-        "status": "up"
-      },
-      {
-        "edgeId": "edge-015",
-        "venue": "KaohSiung",
-        "name": "Kaohsiung-Edge-005",
-        "serialNumber": 10000015,
-        "description": "Office gateway edge device",
-        "status": "unknown"
-      },
-      {
-        "edgeId": "edge-016",
-        "venue": "Taipei",
-        "name": "Taipei-Edge-006",
-        "serialNumber": 10000016,
-        "description": "Backup network edge device",
-        "status": "up"
-      },
-      {
-        "edgeId": "edge-017",
-        "venue": "Taichung",
-        "name": "Taichung-Edge-006",
-        "serialNumber": 10000017,
-        "description": "Remote office edge device",
-        "status": "up"
-      },
-      {
-        "edgeId": "edge-018",
-        "venue": "Taipei",
-        "name": "Taipei-Edge-007",
-        "serialNumber": 10000018,
-        "description": "Network monitoring edge device",
-        "status": "unknown"
-      },
-      {
-        "edgeId": "edge-019",
-        "venue": "Taichung",
-        "name": "Taichung-Edge-007",
-        "serialNumber": 10000019,
-        "description": "Regional gateway edge device",
-        "status": "down"
-      },
-      {
-        "edgeId": "edge-020",
-        "venue": "Taipei",
-        "name": "Taipei-Edge-008",
-        "serialNumber": 10000020,
-        "description": "Backup gateway edge device",
-        "status": "up"
+        "status": "unknown",
+        "model": "E144",
+        "ip": "10.0.0.25"
       }
     ]
   }
