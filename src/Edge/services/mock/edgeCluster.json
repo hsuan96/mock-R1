@@ -1,0 +1,24 @@
+{
+    "data": [
+      {
+        "clusterId": "cluster-001",
+        "name": "Edge-Cluster-001",
+        "status": "singleNode"
+      },
+      {
+        "clusterId": "cluster-002",
+        "name": "Edge-Cluster-002",
+        "status": "Ready"
+      },
+      {
+        "clusterId": "cluster-003",
+        "name": "Edge-Cluster-003",
+        "status": "disconnected"
+      },
+      {
+        "clusterId": "cluster-004",
+        "name": "Edge-Cluster-004",
+        "status": "Ready"
+      }
+    ]
+  }
