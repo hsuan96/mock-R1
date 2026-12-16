@@ -71,6 +71,7 @@ export const ExpandButton = styled.button`
   }
 `
 
+
 export const ExpandSpacer = styled.span`
   display: inline-block;
   width: 16px;
