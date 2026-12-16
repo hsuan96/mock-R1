@@ -45,8 +45,8 @@
         "ip": "192.168.1.10"
       },
       {
-        "edgeId": "edge-003",
-        "clusterId": "cluster-004",
+        "edgeId": "edge-005",
+        "clusterId": "cluster-003",
         "venue": "Taichung",
         "name": "Taichung-Edge-002",
         "serialNumber": 10000005,

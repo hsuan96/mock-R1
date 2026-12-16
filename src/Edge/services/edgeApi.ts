@@ -83,6 +83,7 @@ export const edgeApi = createApi({
           {
             ...params,
             edgeId: tempIndex.toString(),
+            clusterId: mockEdgeClusters[3].clusterId,
             status: EdgeStatus.UP,
           },
         ]
