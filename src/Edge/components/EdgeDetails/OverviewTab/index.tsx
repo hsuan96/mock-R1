@@ -2,7 +2,7 @@ import { Col, Progress, Row, Tabs } from 'antd'
 import { ComingSoon, OrangeTabs } from '../../../../components'
 import { ThemeColor } from '../../../../constants'
 import { EdgeLagTable } from '../../EdgeLagTable'
-import { useEdgeDetail } from '../EdgeDetailContext'
+import { useEdgeDetailContext } from '../EdgeDetailContext'
 import {
   AlarmCheckCircle,
   MetricCenter,
@@ -25,7 +25,7 @@ enum EdgeOverviewSubTabKey {
 }
 
 export function OverviewTab() {
-  const { edgeId } = useEdgeDetail()
+  const { edgeId } = useEdgeDetailContext()
 
   return (
     <div>

@@ -2,10 +2,10 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route } from 'react-router-dom'
 import { renderWithStore } from '../../../../test-utils/renderWithStore'
 import { EdgeRoutePath } from '../../../routes'
-import { EdgeDetailProvider, useEdgeDetail } from './index'
+import { EdgeDetailProvider, useEdgeDetailContext } from './index'
 
 function EdgeConsumer() {
-  const edge = useEdgeDetail()
+  const edge = useEdgeDetailContext()
   return <div>{edge.name}</div>
 }
 
@@ -43,11 +43,11 @@ describe('EdgeDetailContext', () => {
     expect(screen.getByText('Edge List Page')).toBeInTheDocument()
   })
 
-  it('throws when useEdgeDetail is called outside EdgeDetailProvider', () => {
+  it('throws when useEdgeDetailContext is called outside EdgeDetailProvider', () => {
     const consoleSpy = jest.spyOn(console, 'error').mockImplementation(jest.fn())
 
     expect(() => render(<EdgeConsumer />)).toThrow(
-      'useEdgeDetail must be used within an EdgeDetailProvider'
+      'useEdgeDetailContext must be used within an EdgeDetailProvider'
     )
 
     consoleSpy.mockRestore()

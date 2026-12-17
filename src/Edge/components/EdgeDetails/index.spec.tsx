@@ -2,48 +2,48 @@ import { fireEvent, screen } from '@testing-library/react'
 import { MemoryRouter, Route } from 'react-router-dom'
 import { renderWithStore } from '../../../test-utils/renderWithStore'
 import { EdgeRoutePath } from '../../routes'
-import { EdgeStatus, type Edge, Venue } from '../../types'
-import { EdgeDetailContext } from './EdgeDetailContext'
 import { EdgeDetails } from './index'
 
-const MOCK_EDGE: Edge = {
-  edgeId: 'edge-001',
-  venue: Venue.Taipei,
-  name: 'Taipei-Edge-001',
-  serialNumber: 10000001,
-  description: 'Main office edge device',
-  status: EdgeStatus.UP,
-}
-
 describe('EdgeDetails', () => {
-  it('renders tabs and switches to Management tab', async () => {
+  it('loads edge via EdgeDetailProvider, renders header and tabs, and switches to Management tab', async () => {
     renderWithStore(
       <MemoryRouter initialEntries={['/edges/edge-001/details/overview']}>
-        <Route exact path={EdgeRoutePath.DETAILS_TAB}>
-          <EdgeDetailContext.Provider value={MOCK_EDGE}>
-            <EdgeDetails />
-          </EdgeDetailContext.Provider>
-        </Route>
+        <Route exact path={EdgeRoutePath.DETAILS_TAB} component={EdgeDetails} />
       </MemoryRouter>
     )
 
+    expect(
+      await screen.findByRole('heading', { name: 'Taipei-Edge-001' })
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Configure' })
+    ).toBeInTheDocument()
     expect(await screen.findByText('WAN-LAG-02')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('tab', { name: 'Management' }))
     expect(screen.getByText('Coming Soon...')).toBeInTheDocument()
   })
 
-  it('redirects invalid tabName to overview tab', async () => {
+  it('shows 404 result when edge is not found', async () => {
     renderWithStore(
-      <MemoryRouter initialEntries={['/edges/edge-001/details/invalid-tab']}>
-        <Route exact path={EdgeRoutePath.DETAILS_TAB}>
-          <EdgeDetailContext.Provider value={MOCK_EDGE}>
-            <EdgeDetails />
-          </EdgeDetailContext.Provider>
-        </Route>
+      <MemoryRouter initialEntries={['/edges/non-existent/details/overview']}>
+        <Route exact path={EdgeRoutePath.DETAILS_TAB} component={EdgeDetails} />
       </MemoryRouter>
     )
 
+    expect(await screen.findByText('Edge not found')).toBeInTheDocument()
+  })
+
+  it('redirects invalid tabName to overview tab', async () => {
+    renderWithStore(
+      <MemoryRouter initialEntries={['/edges/edge-001/details/invalid-tab']}>
+        <Route exact path={EdgeRoutePath.DETAILS_TAB} component={EdgeDetails} />
+      </MemoryRouter>
+    )
+
+    expect(
+      await screen.findByRole('heading', { name: 'Taipei-Edge-001' })
+    ).toBeInTheDocument()
     expect(screen.getByRole('tab', { name: 'Overview' })).toHaveAttribute(
       'aria-selected',
       'true'

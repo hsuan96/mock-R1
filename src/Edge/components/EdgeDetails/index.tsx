@@ -1,51 +1,100 @@
-import { Tabs } from 'antd'
+import { Button, Dropdown, Menu, Space, Tabs } from 'antd'
 import { Redirect, useHistory, useParams } from 'react-router-dom'
-import { ComingSoon, OrangeTabs } from '../../../components'
+import {
+  ComingSoon,
+  OrangeTabs,
+  PageTitle,
+  PrimaryButton,
+} from '../../../components'
 import { getEdgeDetailsPath } from '../../routes'
+import { EdgeStatus } from '../../types'
+import { HeaderRow, StatusBadge, TitleGroup } from './components'
 import { EdgeDetailTabKey } from './constants'
-import { useEdgeDetail } from './EdgeDetailContext'
+import { EdgeDetailProvider, useEdgeDetailContext } from './EdgeDetailContext'
 import { OverviewTab } from './OverviewTab'
 
 const { TabPane } = Tabs
 
-interface EdgeDetailsTabParams {
+interface EdgeDetailsRouteParams {
+  edgeId: string
   tabName?: string
 }
 
 const VALID_TABS = Object.values(EdgeDetailTabKey)
 
-export function EdgeDetails() {
+const STATUS_DOT_MAP: Record<EdgeStatus, 'success' | 'error' | 'default'> = {
+  [EdgeStatus.UP]: 'success',
+  [EdgeStatus.DOWN]: 'error',
+  [EdgeStatus.UNKNOWN]: 'default',
+}
+
+const moreActionsMenu = (
+  <Menu>
+    <Menu.Item key="restart">Restart</Menu.Item>
+    <Menu.Item key="reset">Reset</Menu.Item>
+  </Menu>
+)
+
+function EdgeDetailsContent() {
   const history = useHistory()
-  const { tabName } = useParams<EdgeDetailsTabParams>()
-  const { edgeId } = useEdgeDetail()
+  const { tabName } = useParams<EdgeDetailsRouteParams>()
+  const edge = useEdgeDetailContext()
 
   const isValidTab = VALID_TABS.includes(tabName as EdgeDetailTabKey)
 
   if (!tabName || !isValidTab) {
     return (
-      <Redirect to={getEdgeDetailsPath(edgeId, EdgeDetailTabKey.OVERVIEW)} />
+      <Redirect
+        to={getEdgeDetailsPath(edge.edgeId, EdgeDetailTabKey.OVERVIEW)}
+      />
     )
   }
 
   const handleTabChange = (nextTab: string) => {
-    history.push(getEdgeDetailsPath(edgeId, nextTab))
+    history.push(getEdgeDetailsPath(edge.edgeId, nextTab))
   }
 
   return (
-    <OrangeTabs
-      activeKey={tabName as EdgeDetailTabKey}
-      onChange={handleTabChange}
-    >
-      <TabPane tab="Overview" key={EdgeDetailTabKey.OVERVIEW}>
-        <OverviewTab />
-      </TabPane>
-      <TabPane tab="Management" key={EdgeDetailTabKey.MANAGEMENT}>
-        <ComingSoon padding="48px 0" />
-      </TabPane>
-      <TabPane tab="Configuration" key={EdgeDetailTabKey.CONFIGURATION}>
-        <ComingSoon padding="48px 0" />
-      </TabPane>
-    </OrangeTabs>
+    <>
+      <HeaderRow>
+        <TitleGroup>
+          <PageTitle>{edge.name}</PageTitle>
+          <StatusBadge status={STATUS_DOT_MAP[edge.status] ?? 'default'} />
+        </TitleGroup>
+        <Space>
+          <Button>Last 24 Hours</Button>
+          <Dropdown overlay={moreActionsMenu}>
+            <Button>More Actions</Button>
+          </Dropdown>
+          <PrimaryButton>Configure</PrimaryButton>
+        </Space>
+      </HeaderRow>
+
+      <OrangeTabs
+        activeKey={tabName as EdgeDetailTabKey}
+        onChange={handleTabChange}
+      >
+        <TabPane tab="Overview" key={EdgeDetailTabKey.OVERVIEW}>
+          <OverviewTab />
+        </TabPane>
+        <TabPane tab="Management" key={EdgeDetailTabKey.MANAGEMENT}>
+          <ComingSoon padding="48px 0" />
+        </TabPane>
+        <TabPane tab="Configuration" key={EdgeDetailTabKey.CONFIGURATION}>
+          <ComingSoon padding="48px 0" />
+        </TabPane>
+      </OrangeTabs>
+    </>
+  )
+}
+
+export function EdgeDetails() {
+  const { edgeId } = useParams<EdgeDetailsRouteParams>()
+
+  return (
+    <EdgeDetailProvider edgeId={edgeId}>
+      <EdgeDetailsContent />
+    </EdgeDetailProvider>
   )
 }
 

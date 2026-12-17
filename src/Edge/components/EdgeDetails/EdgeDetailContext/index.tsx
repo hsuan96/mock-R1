@@ -43,10 +43,12 @@ export function EdgeDetailProvider({
   )
 }
 
-export function useEdgeDetail(): Edge {
+export function useEdgeDetailContext(): Edge {
   const edge = useContext(EdgeDetailContext)
   if (!edge) {
-    throw new Error('useEdgeDetail must be used within an EdgeDetailProvider')
+    throw new Error(
+      'useEdgeDetailContext must be used within an EdgeDetailProvider'
+    )
   }
   return edge
 }
