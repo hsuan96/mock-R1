@@ -1,6 +1,7 @@
 import { createContext, type ReactNode, useContext } from 'react'
-import { Button, Result, Spin } from 'antd'
+import { Spin } from 'antd'
 import { useHistory } from 'react-router-dom'
+import { NotFoundResult } from '../../../../components'
 import { EdgeRoutePath } from '../../../routes'
 import { useGetEdgeQuery } from '../../../services'
 import { type Edge } from '../../../types'
@@ -27,17 +28,10 @@ export function EdgeDetailProvider({
 
   if (isError || !edge) {
     return (
-      <Result
-        status="404"
+      <NotFoundResult
         title="Edge not found"
-        extra={
-          <Button
-            type="primary"
-            onClick={() => history.push(EdgeRoutePath.LIST)}
-          >
-            Back to RUCKUS Edges
-          </Button>
-        }
+        backText="Back to RUCKUS Edges"
+        onBack={() => history.push(EdgeRoutePath.LIST)}
       />
     )
   }

@@ -1,5 +1,7 @@
 export { AppLayout } from './AppLayout'
 export { ComingSoon } from './ComingSoon'
+export { DeleteConfirmModal } from './DeleteConfirmModal'
+export { NotFoundResult } from './NotFoundResult'
 export { OrangeTabs } from './OrangeTabs'
 export { PageBreadcrumb } from './PageBreadcrumb'
 export type { BreadcrumbItem } from './PageBreadcrumb'

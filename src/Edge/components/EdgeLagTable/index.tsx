@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
-import { Badge, Button, message, Modal, Spin, Table } from 'antd'
+import { Badge, Button, message, Spin, Table } from 'antd'
 import type { ColumnsType } from 'antd/lib/table'
-import { TableActionBar } from '../../../components'
+import { DeleteConfirmModal, TableActionBar } from '../../../components'
 import { DEFAULT_TABLE_PAGINATION } from '../../../constants'
 import {
   useCreateLagMutation,
@@ -210,22 +210,14 @@ export function EdgeLagTable({ edgeId }: EdgeLagTableProps) {
         />
       </Spin>
 
-      <Modal
-        title="Confirm Deletion"
-        visible={isDeleteModalVisible}
-        destroyOnClose
-        okText="Delete"
-        okButtonProps={{ danger: true }}
-        cancelText="Cancel"
-        onOk={handleConfirmDelete}
+      <DeleteConfirmModal
+        isVisible={isDeleteModalVisible}
+        itemLabel={selectedRecords.length === 1 ? 'LAG' : 'LAGs'}
+        itemNames={selectedRecords.map((item) => item.name)}
+        isDeleting={isDeleting}
+        onConfirm={handleConfirmDelete}
         onCancel={handleCancelDelete}
-      >
-        <p>
-          Are you sure you want to delete the selected{' '}
-          {selectedRecords.length === 1 ? 'LAG' : 'LAGs'} (
-          {selectedRecords.map((item) => item.name).join(', ')})?
-        </p>
-      </Modal>
+      />
 
       <EdgeLagDrawer
         isVisible={isDrawerVisible}

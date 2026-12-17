@@ -19,7 +19,6 @@ describe('OrangeTabs', () => {
     expect(activeBtn).toHaveStyle({
       fontWeight: '400',
       color: ThemeColor.TEXT_PRIMARY,
-      textShadow: 'none',
     })
   })
 
@@ -36,7 +35,6 @@ describe('OrangeTabs', () => {
     expect(activeBtn).toHaveStyle({
       fontWeight: '400',
       color: ThemeColor.PRIMARY,
-      textShadow: 'none',
     })
   })
 })

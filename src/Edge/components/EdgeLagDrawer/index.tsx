@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Button, Drawer, Form, Input, Select } from 'antd'
+import { PrimaryButton } from '../../../components'
 import {
   type EdgeLagFormValues,
   EdgeLagStatus,
@@ -94,13 +95,9 @@ export function EdgeLagDrawer({
       footer={
         <DrawerFooter>
           <Button onClick={handleClose}>Cancel</Button>
-          <Button
-            type="primary"
-            loading={isSubmitting}
-            onClick={() => form.submit()}
-          >
+          <PrimaryButton loading={isSubmitting} onClick={() => form.submit()}>
             Save
-          </Button>
+          </PrimaryButton>
         </DrawerFooter>
       }
     >
