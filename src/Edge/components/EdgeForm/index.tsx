@@ -2,8 +2,16 @@ import { useEffect } from 'react'
 import { Button, Form, Input, Select } from 'antd'
 import { PrimaryButton } from '../../../components'
 import { useGetEdgeClusterListQuery } from '../../services'
-import { type EdgeFormValues, Venue } from '../../types'
+import { Venue } from '../../types'
 import { ButtonGroup, FormContainer } from './components'
+
+export interface EdgeFormValues {
+  venue: Venue
+  clusterId: string
+  name: string
+  serialNumber: string
+  description?: string
+}
 
 interface EdgeFormProps {
   initialValues?: Partial<EdgeFormValues>

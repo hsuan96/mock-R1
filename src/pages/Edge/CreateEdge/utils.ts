@@ -1,4 +1,5 @@
-import { type Edge, type EdgeFormValues } from '../../../Edge/types'
+import { type EdgeFormValues } from '../../../Edge/components'
+import { type Edge } from '../../../Edge/types'
 
 const EDGE_MODELS = ['E144', 'E114'] as const
 

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Badge, message, Select, Spin, Table } from 'antd'
+import { Badge, Checkbox, message, Select, Spin, Table } from 'antd'
 import type { ColumnsType } from 'antd/lib/table'
 import { Link, useHistory } from 'react-router-dom'
 import { DeleteConfirmModal, TableActionBar } from '../../../components'
@@ -10,12 +10,7 @@ import {
   useGetEdgeClusterListQuery,
   useGetEdgeListQuery,
 } from '../../services'
-import {
-  type Edge,
-  EdgeClusterStatus,
-  EdgeStatus,
-  Venue,
-} from '../../types'
+import { EdgeClusterStatus, EdgeStatus, Venue } from '../../types'
 import { getApiErrorMessage } from '../../utils'
 import {
   ExpandButton,
@@ -25,22 +20,11 @@ import {
   TableWrapper,
   VenueSelect,
 } from './components'
-
-interface EdgeTableChildRow extends Edge {
-  rowKey: string
-  rowType: 'edge'
-}
-
-interface ClusterTableRow {
-  rowKey: string
-  rowType: 'cluster'
-  clusterId: string
-  name: string
-  clusterStatus: EdgeClusterStatus
-  children: EdgeTableChildRow[]
-}
-
-type EdgeTableRow = ClusterTableRow | EdgeTableChildRow
+import {
+  buildClusterEdgeTree,
+  type ClusterTableRow,
+  type EdgeTableRow,
+} from './utils'
 
 const VENUE_OPTIONS = Object.values(Venue)
 
@@ -79,76 +63,60 @@ export function EdgeTable() {
 
   const handleSearchChange = (value: string) => {
     setSearchText(value)
+    setSelectedRowKeys([])
   }
 
   const handleVenueChange = (venue?: Venue) => {
     setSelectedVenue(venue)
+    setSelectedRowKeys([])
   }
 
   const isFiltering = Boolean(searchText.trim() || selectedVenue)
 
-  const treeData = useMemo<ClusterTableRow[]>(() => {
-    const clusters = clusterData?.list ?? []
-    const edges = edgeData?.list ?? []
-    const normalizedSearch = searchText.trim().toLowerCase()
-
-    return clusters.reduce<ClusterTableRow[]>((acc, cluster) => {
-      const clusterEdges = edges.filter(
-        (edge) => edge.clusterId === cluster.clusterId
-      )
-      const venueMatchedEdges = selectedVenue
-        ? clusterEdges.filter((edge) => edge.venue === selectedVenue)
-        : clusterEdges
-
-      const clusterNameMatches =
-        Boolean(normalizedSearch) &&
-        cluster.name.toLowerCase().includes(normalizedSearch)
-
-      const matchingEdges = normalizedSearch
-        ? clusterNameMatches
-          ? venueMatchedEdges
-          : venueMatchedEdges.filter(
-              (edge) =>
-                edge.name.toLowerCase().includes(normalizedSearch) ||
-                String(edge.serialNumber).includes(normalizedSearch)
-            )
-        : venueMatchedEdges
-
-      if (matchingEdges.length === 0) {
-        return acc
-      }
-
-      acc.push({
-        rowKey: `cluster:${cluster.clusterId}`,
-        rowType: 'cluster',
-        clusterId: cluster.clusterId,
-        name: cluster.name,
-        clusterStatus: cluster.status,
-        children: matchingEdges.map((edge) => ({
-          ...edge,
-          rowKey: `edge:${edge.edgeId}`,
-          rowType: 'edge',
-        })),
-      })
-
-      return acc
-    }, [])
-  }, [clusterData, edgeData, searchText, selectedVenue])
+  const treeData = useMemo<ClusterTableRow[]>(
+    () =>
+      buildClusterEdgeTree({
+        clusters: clusterData?.list ?? [],
+        edges: edgeData?.list ?? [],
+        searchText,
+        selectedVenue,
+      }),
+    [clusterData, edgeData, searchText, selectedVenue]
+  )
 
   const effectiveExpandedRowKeys = useMemo(
     () =>
-      isFiltering ? treeData.map((cluster) => cluster.rowKey) : manualExpandedRowKeys,
+      isFiltering
+        ? treeData.map((cluster) => cluster.rowKey)
+        : manualExpandedRowKeys,
     [isFiltering, manualExpandedRowKeys, treeData]
   )
 
-  const visibleEdges = useMemo(
-    () => treeData.flatMap((cluster) => cluster.children),
-    [treeData]
+  const expandedVisibleEdges = useMemo(
+    () =>
+      treeData
+        .filter((cluster) => effectiveExpandedRowKeys.includes(cluster.rowKey))
+        .flatMap((cluster) => cluster.children),
+    [treeData, effectiveExpandedRowKeys]
   )
 
-  const selectedRecords = visibleEdges.filter((item) =>
+  const selectedRecords = expandedVisibleEdges.filter((item) =>
     selectedRowKeys.includes(item.rowKey)
   )
+
+  const allExpandedSelected =
+    expandedVisibleEdges.length > 0 &&
+    expandedVisibleEdges.every((item) => selectedRowKeys.includes(item.rowKey))
+
+  const someExpandedSelected =
+    expandedVisibleEdges.some((item) => selectedRowKeys.includes(item.rowKey)) &&
+    !allExpandedSelected
+
+  const handleToggleSelectAll = (checked: boolean) => {
+    setSelectedRowKeys(
+      checked ? expandedVisibleEdges.map((item) => item.rowKey) : []
+    )
+  }
 
   const handleEditClick = () => {
     if (selectedRecords.length !== 1) {
@@ -286,6 +254,14 @@ export function EdgeTable() {
                   ? [...prev, record.rowKey]
                   : prev.filter((key) => key !== record.rowKey)
               )
+              if (!expanded && record.rowType === 'cluster') {
+                const childKeys = new Set(
+                  record.children.map((item) => item.rowKey)
+                )
+                setSelectedRowKeys((prev) =>
+                  prev.filter((key) => !childKeys.has(key))
+                )
+              }
             },
             expandIcon: ({ expanded, onExpand, record }) => {
               if (record.rowType !== 'cluster' || record.children.length === 0) {
@@ -308,6 +284,18 @@ export function EdgeTable() {
           }}
           rowSelection={{
             checkStrictly: true,
+            hideSelectAll: expandedVisibleEdges.length === 0,
+            columnTitle:
+              expandedVisibleEdges.length > 0 ? (
+                <Checkbox
+                  aria-label="Select all"
+                  checked={allExpandedSelected}
+                  indeterminate={someExpandedSelected}
+                  onChange={(event) =>
+                    handleToggleSelectAll(event.target.checked)
+                  }
+                />
+              ) : undefined,
             selectedRowKeys,
             onChange: (keys) => {
               const validEdgeKeys = keys

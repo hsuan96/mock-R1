@@ -109,6 +109,54 @@ describe('EdgeTable', () => {
     expect(screen.getByText('Edit Edge Destination')).toBeInTheDocument()
   })
 
+  it('hides Select all when collapsed, selects only expanded edges, and clears selection on collapse or filter', async () => {
+    renderWithStore(
+      <MemoryRouter>
+        <EdgeTable />
+      </MemoryRouter>
+    )
+
+    expect(await screen.findByText('Edge-Cluster-001')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('checkbox', { name: 'Select all' })
+    ).not.toBeInTheDocument()
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Expand Edge-Cluster-001' })
+    )
+    expect(await screen.findByText('Taipei-Edge-001')).toBeInTheDocument()
+
+    const selectAllCheckbox = screen.getByRole('checkbox', {
+      name: 'Select all',
+    })
+    fireEvent.click(selectAllCheckbox)
+    expect(screen.getByText('1 selected')).toBeInTheDocument()
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Collapse Edge-Cluster-001' })
+    )
+    expect(screen.queryByText('1 selected')).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('checkbox', { name: 'Select all' })
+    ).not.toBeInTheDocument()
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Expand Edge-Cluster-001' })
+    )
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Select all' }))
+    expect(screen.getByText('1 selected')).toBeInTheDocument()
+
+    fireEvent.change(screen.getByPlaceholderText('Search RUCKUS Edge'), {
+      target: { value: 'Taichung-Edge-001' },
+    })
+    expect(screen.queryByText('1 selected')).not.toBeInTheDocument()
+
+    fireEvent.change(screen.getByPlaceholderText('Search RUCKUS Edge'), {
+      target: { value: '' },
+    })
+    expect(screen.queryByText('1 selected')).not.toBeInTheDocument()
+  })
+
   it('deletes selected edge on Confirm and hides cluster when no edges remain', async () => {
     const successSpy = jest
       .spyOn(message, 'success')
