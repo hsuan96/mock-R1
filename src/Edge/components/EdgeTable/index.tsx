@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Badge, message, Modal, Select, Spin, Table } from 'antd'
 import type { ColumnsType } from 'antd/lib/table'
 import { Link, useHistory } from 'react-router-dom'
+import { TableActionBar } from '../../../components'
 import { DEFAULT_TABLE_PAGINATION } from '../../../constants'
 import { getEdgeDetailsPath, getEdgeUpdatePath } from '../../routes'
 import {
@@ -11,11 +12,8 @@ import {
 import { type Edge, EdgeStatus, Venue } from '../../types'
 import { getApiErrorMessage } from '../../utils'
 import {
-  ActionBar,
-  ActionButton,
   FilterContainer,
   SearchInput,
-  SelectionCount,
   TableWrapper,
   VenueSelect,
 } from './components'
@@ -154,27 +152,11 @@ export function EdgeTable() {
         </VenueSelect>
       </FilterContainer>
 
-      {selectedRecords.length > 0 && (
-        <ActionBar>
-          <SelectionCount>{selectedRecords.length} selected</SelectionCount>
-          {selectedRecords.length === 1 && (
-            <ActionButton
-              type="button"
-              $variant="edit"
-              onClick={handleEditClick}
-            >
-              Edit
-            </ActionButton>
-          )}
-          <ActionButton
-            type="button"
-            $variant="delete"
-            onClick={handleDeleteClick}
-          >
-            Delete
-          </ActionButton>
-        </ActionBar>
-      )}
+      <TableActionBar
+        selectedCount={selectedRecords.length}
+        onEdit={handleEditClick}
+        onDelete={handleDeleteClick}
+      />
 
       <Spin spinning={isLoading || isDeleting}>
         <Table<Edge>

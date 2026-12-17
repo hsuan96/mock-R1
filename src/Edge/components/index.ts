@@ -1,3 +1,5 @@
+export { EdgeDetails } from './EdgeDetails'
+export { EdgeDetailProvider } from './EdgeDetails/EdgeDetailContext'
 export { OverviewTab } from './EdgeDetails/OverviewTab'
 export { EdgeForm } from './EdgeForm'
 export { EdgeLagDrawer } from './EdgeLagDrawer'

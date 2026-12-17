@@ -1,7 +1,8 @@
 import { useHistory } from 'react-router-dom'
+import { PageTitle, PrimaryButton } from '../../../components'
 import { EdgeTable } from '../../../Edge/components'
 import { EdgeRoutePath } from '../../../Edge/routes'
-import { AddButton, HeaderRow, PageTitle } from './components'
+import { HeaderRow } from './components'
 
 export function EdgeList() {
   const history = useHistory()
@@ -9,13 +10,10 @@ export function EdgeList() {
   return (
     <div>
       <HeaderRow>
-        <PageTitle level={2}>RUCKUS Edge</PageTitle>
-        <AddButton
-          type="primary"
-          onClick={() => history.push(EdgeRoutePath.CREATE)}
-        >
+        <PageTitle>RUCKUS Edge</PageTitle>
+        <PrimaryButton onClick={() => history.push(EdgeRoutePath.CREATE)}>
           Add
-        </AddButton>
+        </PrimaryButton>
       </HeaderRow>
       <EdgeTable />
     </div>

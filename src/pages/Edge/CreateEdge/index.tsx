@@ -1,12 +1,11 @@
 import { message, Spin } from 'antd'
 import { useHistory } from 'react-router-dom'
-import { PageBreadcrumb } from '../../../components'
+import { PageBreadcrumb, PageTitle } from '../../../components'
 import { RoutePath } from '../../../constants'
 import { EdgeForm } from '../../../Edge/components'
 import { useCreateEdgeMutation } from '../../../Edge/services'
 import { type EdgeFormValues } from '../../../Edge/types'
 import { getApiErrorMessage } from '../../../Edge/utils'
-import { PageTitle } from './components'
 import { buildCreateEdgePayload } from './utils'
 
 const BREADCRUMB_ITEMS = [
@@ -40,7 +39,7 @@ export function CreateEdge() {
   return (
     <div>
       <PageBreadcrumb items={BREADCRUMB_ITEMS} />
-      <PageTitle level={2}>Add RUCKUS Edge</PageTitle>
+      <PageTitle marginBottom={24}>Add RUCKUS Edge</PageTitle>
       <Spin spinning={isLoading}>
         <EdgeForm onSubmit={handleSubmit} onCancel={handleCancel} />
       </Spin>

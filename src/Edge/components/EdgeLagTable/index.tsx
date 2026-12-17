@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Badge, Button, message, Modal, Spin, Table } from 'antd'
 import type { ColumnsType } from 'antd/lib/table'
+import { TableActionBar } from '../../../components'
 import { DEFAULT_TABLE_PAGINATION } from '../../../constants'
 import {
   useCreateLagMutation,
@@ -16,13 +17,7 @@ import {
 } from '../../types'
 import { getApiErrorMessage } from '../../utils'
 import { EdgeLagDrawer } from '../EdgeLagDrawer'
-import {
-  ActionBar,
-  ActionButton,
-  LagHeaderActions,
-  SelectionCount,
-  TableWrapper,
-} from './components'
+import { LagHeaderActions, TableWrapper } from './components'
 
 interface EdgeLagTableProps {
   edgeId: string
@@ -196,27 +191,11 @@ export function EdgeLagTable({ edgeId }: EdgeLagTableProps) {
         </Button>
       </LagHeaderActions>
 
-      {selectedRecords.length > 0 && (
-        <ActionBar>
-          <SelectionCount>{selectedRecords.length} selected</SelectionCount>
-          {selectedRecords.length === 1 && (
-            <ActionButton
-              type="button"
-              $variant="edit"
-              onClick={handleOpenEditLag}
-            >
-              Edit
-            </ActionButton>
-          )}
-          <ActionButton
-            type="button"
-            $variant="delete"
-            onClick={handleDeleteClick}
-          >
-            Delete
-          </ActionButton>
-        </ActionBar>
-      )}
+      <TableActionBar
+        selectedCount={selectedRecords.length}
+        onEdit={handleOpenEditLag}
+        onDelete={handleDeleteClick}
+      />
 
       <Spin spinning={isLoading || isDeleting}>
         <Table<EdgeLag>

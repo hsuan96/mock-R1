@@ -1,17 +1,15 @@
-import { useContext } from 'react'
 import { Col, Progress, Row, Tabs } from 'antd'
+import { ComingSoon, OrangeTabs } from '../../../../components'
 import { ThemeColor } from '../../../../constants'
 import { EdgeLagTable } from '../../EdgeLagTable'
-import { EdgeDetailContext } from '../EdgeDetailContext'
+import { useEdgeDetail } from '../EdgeDetailContext'
 import {
   AlarmCheckCircle,
-  ComingSoonWrapper,
   MetricCenter,
   MetricLabel,
   MetricsCard,
   MetricStatistic,
   MoreDetailsButton,
-  OverviewSubTabs,
   PortsCount,
   PortsLabel,
 } from './components'
@@ -27,11 +25,7 @@ enum EdgeOverviewSubTabKey {
 }
 
 export function OverviewTab() {
-  const edge = useContext(EdgeDetailContext)
-
-  if (!edge) {
-    return null
-  }
+  const { edgeId } = useEdgeDetail()
 
   return (
     <div>
@@ -107,20 +101,26 @@ export function OverviewTab() {
         </Row>
       </MetricsCard>
 
-      <OverviewSubTabs defaultActiveKey={EdgeOverviewSubTabKey.LAGS}>
+      <OrangeTabs
+        defaultActiveKey={EdgeOverviewSubTabKey.LAGS}
+        activeTextHighlight
+      >
         <TabPane tab="Monitor" key={EdgeOverviewSubTabKey.MONITOR}>
-          <ComingSoonWrapper>Coming Soon...</ComingSoonWrapper>
+          <ComingSoon />
         </TabPane>
         <TabPane tab="Ports" key={EdgeOverviewSubTabKey.PORTS}>
-          <ComingSoonWrapper>Coming Soon...</ComingSoonWrapper>
+          <ComingSoon />
         </TabPane>
         <TabPane tab="LAGs" key={EdgeOverviewSubTabKey.LAGS}>
-          <EdgeLagTable edgeId={edge.edgeId} />
+          <EdgeLagTable edgeId={edgeId} />
         </TabPane>
-        <TabPane tab="Sub-Interfaces" key={EdgeOverviewSubTabKey.SUB_INTERFACES}>
-          <ComingSoonWrapper>Coming Soon...</ComingSoonWrapper>
+        <TabPane
+          tab="Sub-Interfaces"
+          key={EdgeOverviewSubTabKey.SUB_INTERFACES}
+        >
+          <ComingSoon />
         </TabPane>
-      </OverviewSubTabs>
+      </OrangeTabs>
     </div>
   )
 }

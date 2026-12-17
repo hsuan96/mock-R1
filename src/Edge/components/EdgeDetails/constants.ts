@@ -1,4 +1,4 @@
-// Note: Tab Key 僅供此模組使用，置於對應 Tab 元件旁管理，不放進全域 constants/routes.ts
+// Note: 供 EdgeDetails 元件與其路由共同使用，維持單向依賴（pages -> Edge）
 export enum EdgeDetailTabKey {
   OVERVIEW = 'overview',
   MANAGEMENT = 'management',

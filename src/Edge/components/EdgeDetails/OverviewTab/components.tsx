@@ -1,7 +1,6 @@
-import { Button, Card, Statistic, Tabs } from 'antd'
+import { Button, Card, Statistic } from 'antd'
 import styled from 'styled-components'
 import { ThemeColor } from '../../../../constants'
-import { orangeTabInkBarStyle } from '../../../../styles'
 
 export const MetricsCard = styled(Card)`
   margin-bottom: 24px;
@@ -39,12 +38,6 @@ export const MetricLabel = styled.span`
   font-weight: 400;
   line-height: 1.4;
   color: rgba(0, 0, 0, 0.65);
-`
-
-export const ComingSoonWrapper = styled.div`
-  padding: 32px 0;
-  text-align: center;
-  color: rgba(0, 0, 0, 0.45);
 `
 
 export const PortsLabel = styled.div`
@@ -97,14 +90,5 @@ export const MoreDetailsButton = styled(Button)`
     font-size: 13px;
     padding: 0;
     height: auto;
-  }
-`
-
-export const OverviewSubTabs = styled(Tabs)`
-  ${orangeTabInkBarStyle}
-
-  && .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
-    color: ${ThemeColor.PRIMARY};
-    font-weight: 600;
   }
 `
