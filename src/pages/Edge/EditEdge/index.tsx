@@ -1,17 +1,15 @@
 import { useMemo } from 'react'
-import { Button, message, Result, Spin } from 'antd'
+import { message, Spin } from 'antd'
 import { useHistory, useParams } from 'react-router-dom'
-import { PageBreadcrumb } from '../../../components'
+import { NotFoundResult, PageBreadcrumb, PageTitle } from '../../../components'
 import { RoutePath } from '../../../constants'
 import { EdgeForm } from '../../../Edge/components'
-import { EdgeRoutePath } from '../../../Edge/routes'
 import {
   useGetEdgeQuery,
   useUpdateEdgeMutation,
 } from '../../../Edge/services'
 import { type EdgeFormValues } from '../../../Edge/types'
 import { getApiErrorMessage } from '../../../Edge/utils'
-import { PageTitle } from './components'
 import { buildEdgeFormValues, buildUpdateEdgePayload } from './utils'
 
 interface EditEdgeParams {
@@ -23,10 +21,6 @@ const BREADCRUMB_ITEMS = [
     key: RoutePath.EDGES,
     label: 'RUCKUS Edges',
     path: RoutePath.EDGES,
-  },
-  {
-    key: EdgeRoutePath.UPDATE,
-    label: 'Edit RUCKUS Edge',
   },
 ]
 
@@ -66,14 +60,10 @@ export function EditEdge() {
 
     if (isError || !edge) {
       return (
-        <Result
-          status="404"
+        <NotFoundResult
           title="Edge not found"
-          extra={
-            <Button type="primary" onClick={handleBackToList}>
-              Back to RUCKUS Edges
-            </Button>
-          }
+          backText="Back to RUCKUS Edges"
+          onBack={handleBackToList}
         />
       )
     }
@@ -92,7 +82,7 @@ export function EditEdge() {
   return (
     <div>
       <PageBreadcrumb items={BREADCRUMB_ITEMS} />
-      <PageTitle level={2}>Edit RUCKUS Edge</PageTitle>
+      <PageTitle marginBottom={24}>Edit RUCKUS Edge</PageTitle>
       {renderContent()}
     </div>
   )

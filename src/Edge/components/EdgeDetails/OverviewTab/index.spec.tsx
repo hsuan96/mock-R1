@@ -1,7 +1,25 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { message } from 'antd'
 import { renderWithStore } from '../../../../test-utils/renderWithStore'
+import { type Edge, EdgeStatus, Venue } from '../../../types'
+import { EdgeDetailContext } from '../EdgeDetailContext'
 import { OverviewTab } from './index'
+
+const MOCK_EDGE: Edge = {
+  edgeId: 'edge-001',
+  venue: Venue.Taipei,
+  name: 'Taipei-Edge-001',
+  serialNumber: 10000001,
+  description: 'Main office edge device',
+  status: EdgeStatus.UP,
+}
+
+const renderOverviewTab = () =>
+  renderWithStore(
+    <EdgeDetailContext.Provider value={MOCK_EDGE}>
+      <OverviewTab />
+    </EdgeDetailContext.Provider>
+  )
 
 describe('OverviewTab', () => {
   afterEach(() => {
@@ -9,7 +27,7 @@ describe('OverviewTab', () => {
   })
 
   it('renders hardcoded metrics and loads LAGs from edgeApi', async () => {
-    renderWithStore(<OverviewTab edgeId="edge-001" />)
+    renderOverviewTab()
 
     expect(screen.getByText('No active alarms')).toBeInTheDocument()
     expect(screen.getByText('Storage Usage')).toBeInTheDocument()
@@ -20,7 +38,7 @@ describe('OverviewTab', () => {
   })
 
   it('shows Coming Soon... on non-LAG sub-tabs', () => {
-    renderWithStore(<OverviewTab edgeId="edge-001" />)
+    renderOverviewTab()
 
     fireEvent.click(screen.getByRole('tab', { name: 'Monitor' }))
     expect(screen.getByText('Coming Soon...')).toBeInTheDocument()
@@ -31,7 +49,7 @@ describe('OverviewTab', () => {
       .spyOn(message, 'success')
       .mockImplementation(jest.fn())
 
-    renderWithStore(<OverviewTab edgeId="edge-001" />)
+    renderOverviewTab()
     expect(await screen.findByText('WAN-LAG-01')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('button', { name: 'Add LAG' }))
@@ -65,7 +83,7 @@ describe('OverviewTab', () => {
       .spyOn(message, 'success')
       .mockImplementation(jest.fn())
 
-    renderWithStore(<OverviewTab edgeId="edge-001" />)
+    renderOverviewTab()
     expect(await screen.findByText('WAN-LAG-01')).toBeInTheDocument()
 
     const checkboxes = screen.getAllByRole('checkbox')
@@ -89,7 +107,7 @@ describe('OverviewTab', () => {
       .spyOn(message, 'success')
       .mockImplementation(jest.fn())
 
-    renderWithStore(<OverviewTab edgeId="edge-001" />)
+    renderOverviewTab()
     expect(await screen.findByText('LAN-LAG-01')).toBeInTheDocument()
 
     const checkboxes = screen.getAllByRole('checkbox')
