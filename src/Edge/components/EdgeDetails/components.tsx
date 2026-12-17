@@ -1,7 +1,6 @@
-import { Typography } from 'antd'
+import { Badge } from 'antd'
 import styled from 'styled-components'
-
-const { Title } = Typography
+import { ThemeColor } from '../../../constants'
 
 export const HeaderRow = styled.div`
   display: flex;
@@ -18,14 +17,13 @@ export const TitleGroup = styled.div`
   gap: 8px;
 `
 
-export const PageTitle = styled(Title)`
-  && {
-    margin-bottom: 0;
+export const StatusBadge = styled(Badge)`
+  && .ant-badge-status-dot {
+    width: 8px;
+    height: 8px;
   }
-`
 
-export const ComingSoonWrapper = styled.div`
-  padding: 48px 0;
-  text-align: center;
-  color: rgba(0, 0, 0, 0.45);
+  && .ant-badge-status-success {
+    background-color: ${ThemeColor.SUCCESS};
+  }
 `

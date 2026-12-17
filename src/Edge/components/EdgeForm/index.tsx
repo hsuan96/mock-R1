@@ -1,10 +1,11 @@
 import { useEffect } from 'react'
 import { Button, Form, Input, Select } from 'antd'
+import { PrimaryButton } from '../../../components'
 import { useGetEdgeClusterListQuery } from '../../services'
 import { type EdgeFormValues, Venue } from '../../types'
 import { ButtonGroup, FormContainer } from './components'
 
-export interface EdgeFormProps {
+interface EdgeFormProps {
   initialValues?: Partial<EdgeFormValues>
   onSubmit: (values: EdgeFormValues) => Promise<void> | void
   onCancel: () => void
@@ -119,9 +120,7 @@ export function EdgeForm({ initialValues, onSubmit, onCancel }: EdgeFormProps) {
         </Form.Item>
 
         <ButtonGroup>
-          <Button type="primary" htmlType="submit">
-            {submitText}
-          </Button>
+          <PrimaryButton htmlType="submit">{submitText}</PrimaryButton>
           <Button htmlType="button" onClick={handleCancel}>
             Cancel
           </Button>

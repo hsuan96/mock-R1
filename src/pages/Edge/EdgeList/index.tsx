@@ -1,32 +1,19 @@
-import { Button } from 'antd'
 import { useHistory } from 'react-router-dom'
-import { PageBreadcrumb } from '../../../components'
-import { RoutePath } from '../../../constants'
+import { PageTitle, PrimaryButton } from '../../../components'
 import { EdgeTable } from '../../../Edge/components'
 import { EdgeRoutePath } from '../../../Edge/routes'
-import { HeaderRow, PageTitle } from './components'
-
-const BREADCRUMB_ITEMS = [
-  {
-    key: RoutePath.EDGES,
-    label: 'RUCKUS Edge',
-  },
-]
+import { HeaderRow } from './components'
 
 export function EdgeList() {
   const history = useHistory()
 
   return (
     <div>
-      <PageBreadcrumb items={BREADCRUMB_ITEMS} />
       <HeaderRow>
-        <PageTitle level={2}>RUCKUS Edge</PageTitle>
-        <Button
-          type="primary"
-          onClick={() => history.push(EdgeRoutePath.CREATE)}
-        >
+        <PageTitle>RUCKUS Edge</PageTitle>
+        <PrimaryButton onClick={() => history.push(EdgeRoutePath.CREATE)}>
           Add
-        </Button>
+        </PrimaryButton>
       </HeaderRow>
       <EdgeTable />
     </div>
