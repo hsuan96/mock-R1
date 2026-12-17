@@ -84,21 +84,13 @@ export function EdgeTable() {
     [clusterData, edgeData, searchText, selectedVenue]
   )
 
-  const effectiveExpandedRowKeys = useMemo(
-    () =>
-      isFiltering
-        ? treeData.map((cluster) => cluster.rowKey)
-        : manualExpandedRowKeys,
-    [isFiltering, manualExpandedRowKeys, treeData]
-  )
+  const effectiveExpandedRowKeys = isFiltering
+    ? treeData.map((cluster) => cluster.rowKey)
+    : manualExpandedRowKeys
 
-  const expandedVisibleEdges = useMemo(
-    () =>
-      treeData
-        .filter((cluster) => effectiveExpandedRowKeys.includes(cluster.rowKey))
-        .flatMap((cluster) => cluster.children),
-    [treeData, effectiveExpandedRowKeys]
-  )
+  const expandedVisibleEdges = treeData
+    .filter((cluster) => effectiveExpandedRowKeys.includes(cluster.rowKey))
+    .flatMap((cluster) => cluster.children)
 
   const selectedRecords = expandedVisibleEdges.filter((item) =>
     selectedRowKeys.includes(item.rowKey)
