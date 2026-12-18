@@ -55,9 +55,8 @@ export function EdgeTable() {
   const [selectedVenue, setSelectedVenue] = useState<Venue | undefined>(
     undefined
   )
-  const [manualExpandedRowKeys, setManualExpandedRowKeys] = useState<string[]>(
-    []
-  )
+  const [manuallyExpandedClusterKeys, setManuallyExpandedClusterKeys] =
+    useState<string[]>([])
   const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([])
   const [isDeleteModalVisible, setIsDeleteModalVisible] = useState(false)
 
@@ -71,9 +70,9 @@ export function EdgeTable() {
     setSelectedRowKeys([])
   }
 
-  const isFiltering = Boolean(searchText.trim() || selectedVenue)
+  const hasActiveFilter = Boolean(searchText.trim() || selectedVenue)
 
-  const treeData = useMemo<ClusterTableRow[]>(
+  const clusterTreeData = useMemo<ClusterTableRow[]>(
     () =>
       buildClusterEdgeTree({
         clusters: clusterData?.list ?? [],
@@ -84,25 +83,28 @@ export function EdgeTable() {
     [clusterData, edgeData, searchText, selectedVenue]
   )
 
-  const effectiveExpandedRowKeys = isFiltering
-    ? treeData.map((cluster) => cluster.rowKey)
-    : manualExpandedRowKeys
+  const expandedClusterRowKeys = hasActiveFilter
+    ? clusterTreeData.map((cluster) => cluster.rowKey)
+    : manuallyExpandedClusterKeys
 
-  const expandedVisibleEdges = treeData
-    .filter((cluster) => effectiveExpandedRowKeys.includes(cluster.rowKey))
+  const expandedClusterRowKeySet = new Set(expandedClusterRowKeys)
+  const selectedRowKeySet = new Set(selectedRowKeys)
+
+  const expandedVisibleEdges = clusterTreeData
+    .filter((cluster) => expandedClusterRowKeySet.has(cluster.rowKey))
     .flatMap((cluster) => cluster.children)
 
-  const selectedRecords = expandedVisibleEdges.filter((item) =>
-    selectedRowKeys.includes(item.rowKey)
+  const selectedEdges = expandedVisibleEdges.filter((item) =>
+    selectedRowKeySet.has(item.rowKey)
   )
 
-  const allExpandedSelected =
+  const areAllExpandedEdgesSelected =
     expandedVisibleEdges.length > 0 &&
-    expandedVisibleEdges.every((item) => selectedRowKeys.includes(item.rowKey))
+    expandedVisibleEdges.every((item) => selectedRowKeySet.has(item.rowKey))
 
-  const someExpandedSelected =
-    expandedVisibleEdges.some((item) => selectedRowKeys.includes(item.rowKey)) &&
-    !allExpandedSelected
+  const hasPartiallySelectedExpandedEdges =
+    expandedVisibleEdges.some((item) => selectedRowKeySet.has(item.rowKey)) &&
+    !areAllExpandedEdgesSelected
 
   const handleToggleSelectAll = (checked: boolean) => {
     setSelectedRowKeys(
@@ -111,14 +113,14 @@ export function EdgeTable() {
   }
 
   const handleEditClick = () => {
-    if (selectedRecords.length !== 1) {
+    if (selectedEdges.length !== 1) {
       return
     }
-    history.push(getEdgeUpdatePath(selectedRecords[0].edgeId))
+    history.push(getEdgeUpdatePath(selectedEdges[0].edgeId))
   }
 
   const handleDeleteClick = () => {
-    if (selectedRecords.length === 0) {
+    if (selectedEdges.length === 0) {
       return
     }
     setIsDeleteModalVisible(true)
@@ -126,7 +128,7 @@ export function EdgeTable() {
 
   const handleConfirmDelete = async () => {
     try {
-      const edgeIds = selectedRecords.map((item) => item.edgeId)
+      const edgeIds = selectedEdges.map((item) => item.edgeId)
       await deleteEdge(edgeIds).unwrap()
       message.success('RUCKUS Edge deleted successfully')
       setSelectedRowKeys([])
@@ -225,7 +227,7 @@ export function EdgeTable() {
       </FilterContainer>
 
       <TableActionBar
-        selectedCount={selectedRecords.length}
+        selectedCount={selectedEdges.length}
         onEdit={handleEditClick}
         onDelete={handleDeleteClick}
       />
@@ -234,14 +236,14 @@ export function EdgeTable() {
         <Table<EdgeTableRow>
           rowKey="rowKey"
           columns={columns}
-          dataSource={treeData}
+          dataSource={clusterTreeData}
           pagination={DEFAULT_TABLE_PAGINATION}
           indentSize={24}
           scroll={{ x: 'max-content' }}
           expandable={{
-            expandedRowKeys: effectiveExpandedRowKeys,
+            expandedRowKeys: expandedClusterRowKeys,
             onExpand: (expanded, record) => {
-              setManualExpandedRowKeys((prev) =>
+              setManuallyExpandedClusterKeys((prev) =>
                 expanded
                   ? [...prev, record.rowKey]
                   : prev.filter((key) => key !== record.rowKey)
@@ -281,8 +283,8 @@ export function EdgeTable() {
               expandedVisibleEdges.length > 0 ? (
                 <Checkbox
                   aria-label="Select all"
-                  checked={allExpandedSelected}
-                  indeterminate={someExpandedSelected}
+                  checked={areAllExpandedEdgesSelected}
+                  indeterminate={hasPartiallySelectedExpandedEdges}
                   onChange={(event) =>
                     handleToggleSelectAll(event.target.checked)
                   }
@@ -306,8 +308,8 @@ export function EdgeTable() {
 
       <DeleteConfirmModal
         isVisible={isDeleteModalVisible}
-        itemLabel={selectedRecords.length === 1 ? 'edge' : 'edges'}
-        itemNames={selectedRecords.map((item) => item.name)}
+        itemLabel={selectedEdges.length === 1 ? 'edge' : 'edges'}
+        itemNames={selectedEdges.map((item) => item.name)}
         isDeleting={isDeleting}
         onConfirm={handleConfirmDelete}
         onCancel={handleCancelDelete}

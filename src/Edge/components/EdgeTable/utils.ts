@@ -23,6 +23,47 @@ interface BuildClusterEdgeTreeParams {
   selectedVenue?: Venue
 }
 
+const groupEdgesByClusterId = (
+  edges: Edge[],
+  selectedVenue?: Venue
+): Map<string, Edge[]> => {
+  const edgesByClusterId = new Map<string, Edge[]>()
+
+  for (const edge of edges) {
+    if (selectedVenue && edge.venue !== selectedVenue) {
+      continue
+    }
+    const existingEdges = edgesByClusterId.get(edge.clusterId)
+    if (existingEdges) {
+      existingEdges.push(edge)
+    } else {
+      edgesByClusterId.set(edge.clusterId, [edge])
+    }
+  }
+
+  return edgesByClusterId
+}
+
+const getMatchingEdges = (
+  clusterName: string,
+  edges: Edge[],
+  normalizedSearch: string
+): Edge[] => {
+  if (edges.length === 0 || !normalizedSearch) {
+    return edges
+  }
+
+  if (clusterName.toLowerCase().includes(normalizedSearch)) {
+    return edges
+  }
+
+  return edges.filter(
+    (edge) =>
+      edge.name.toLowerCase().includes(normalizedSearch) ||
+      String(edge.serialNumber).includes(normalizedSearch)
+  )
+}
+
 export const buildClusterEdgeTree = ({
   clusters,
   edges,
@@ -30,28 +71,15 @@ export const buildClusterEdgeTree = ({
   selectedVenue,
 }: BuildClusterEdgeTreeParams): ClusterTableRow[] => {
   const normalizedSearch = searchText.trim().toLowerCase()
+  const edgesByClusterId = groupEdgesByClusterId(edges, selectedVenue)
 
   return clusters.reduce<ClusterTableRow[]>((acc, cluster) => {
-    const clusterEdges = edges.filter(
-      (edge) => edge.clusterId === cluster.clusterId
+    const venueMatchedEdges = edgesByClusterId.get(cluster.clusterId) ?? []
+    const matchingEdges = getMatchingEdges(
+      cluster.name,
+      venueMatchedEdges,
+      normalizedSearch
     )
-    const venueMatchedEdges = selectedVenue
-      ? clusterEdges.filter((edge) => edge.venue === selectedVenue)
-      : clusterEdges
-
-    const clusterNameMatches =
-      Boolean(normalizedSearch) &&
-      cluster.name.toLowerCase().includes(normalizedSearch)
-
-    const matchingEdges = normalizedSearch
-      ? clusterNameMatches
-        ? venueMatchedEdges
-        : venueMatchedEdges.filter(
-            (edge) =>
-              edge.name.toLowerCase().includes(normalizedSearch) ||
-              String(edge.serialNumber).includes(normalizedSearch)
-          )
-      : venueMatchedEdges
 
     if (matchingEdges.length === 0) {
       return acc
