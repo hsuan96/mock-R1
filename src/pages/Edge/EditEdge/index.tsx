@@ -3,12 +3,11 @@ import { message, Spin } from 'antd'
 import { useHistory, useParams } from 'react-router-dom'
 import { NotFoundResult, PageBreadcrumb, PageTitle } from '../../../components'
 import { RoutePath } from '../../../constants'
-import { EdgeForm } from '../../../Edge/components'
+import { EdgeForm, type EdgeFormValues } from '../../../Edge/components'
 import {
   useGetEdgeQuery,
   useUpdateEdgeMutation,
 } from '../../../Edge/services'
-import { type EdgeFormValues } from '../../../Edge/types'
 import { getApiErrorMessage } from '../../../Edge/utils'
 import { buildEdgeFormValues, buildUpdateEdgePayload } from './utils'
 
@@ -42,8 +41,11 @@ export function EditEdge() {
   }
 
   const handleSubmit = async (values: EdgeFormValues) => {
+    if (!edge) {
+      return
+    }
     try {
-      const payload = buildUpdateEdgePayload(edgeId, values)
+      const payload = buildUpdateEdgePayload(edge, values)
       await updateEdge(payload).unwrap()
       message.success('RUCKUS Edge updated successfully')
       history.push(RoutePath.EDGES)

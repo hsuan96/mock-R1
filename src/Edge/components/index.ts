@@ -1,6 +1,7 @@
 export { EdgeDetails } from './EdgeDetails'
 export { OverviewTab } from './EdgeDetails/OverviewTab'
 export { EdgeForm } from './EdgeForm'
+export type { EdgeFormValues } from './EdgeForm'
 export { EdgeLagDrawer } from './EdgeLagDrawer'
 export { EdgeLagTable } from './EdgeLagTable'
 export { EdgeTable } from './EdgeTable'

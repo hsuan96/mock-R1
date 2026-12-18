@@ -7,11 +7,14 @@ import { OverviewTab } from './index'
 
 const MOCK_EDGE: Edge = {
   edgeId: 'edge-001',
+  clusterId: 'cluster-001',
   venue: Venue.Taipei,
   name: 'Taipei-Edge-001',
   serialNumber: 10000001,
   description: 'Main office edge device',
   status: EdgeStatus.UP,
+  model: 'E144',
+  ip: '192.0.2.1',
 }
 
 const renderOverviewTab = () =>

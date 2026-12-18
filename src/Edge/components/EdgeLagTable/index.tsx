@@ -11,12 +11,11 @@ import {
 } from '../../services'
 import {
   type EdgeLag,
-  type EdgeLagFormValues,
   EdgeLagStatus,
   EdgePortType,
 } from '../../types'
 import { getApiErrorMessage } from '../../utils'
-import { EdgeLagDrawer } from '../EdgeLagDrawer'
+import { EdgeLagDrawer, type EdgeLagFormValues } from '../EdgeLagDrawer'
 import { LagHeaderActions, TableWrapper } from './components'
 
 interface EdgeLagTableProps {

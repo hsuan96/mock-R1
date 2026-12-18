@@ -54,6 +54,17 @@
         "status": "unknown",
         "model": "E144",
         "ip": "10.0.0.25"
+      },
+      {
+        "edgeId": "edge-006",
+        "clusterId": "cluster-004",
+        "venue": "Taipei",
+        "name": "Taipei-Edge-003",
+        "serialNumber": 10000006,
+        "description": "Edge gateway device",
+        "status": "up",
+        "model": "E114",
+        "ip": "10.0.1.15"
       }
     ]
   }

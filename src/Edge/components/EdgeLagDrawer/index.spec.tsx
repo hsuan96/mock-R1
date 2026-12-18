@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { type EdgeLagFormValues, EdgeLagStatus, EdgePortType } from '../../types'
-import { EdgeLagDrawer } from './index'
+import { EdgeLagStatus, EdgePortType } from '../../types'
+import { EdgeLagDrawer, type EdgeLagFormValues } from './index'
 
 const MOCK_LAG: Partial<EdgeLagFormValues> = {
   name: 'LAG2',

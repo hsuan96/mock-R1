@@ -1,12 +1,17 @@
 import { useEffect, useState } from 'react'
 import { Button, Drawer, Form, Input, Select } from 'antd'
 import { PrimaryButton } from '../../../components'
-import {
-  type EdgeLagFormValues,
-  EdgeLagStatus,
-  EdgePortType,
-} from '../../types'
+import { EdgeLagStatus, EdgePortType } from '../../types'
 import { DrawerFooter } from './components'
+
+export interface EdgeLagFormValues {
+  name: string
+  description?: string
+  portType: EdgePortType
+  status: EdgeLagStatus
+  macAddress: string
+  ipAddress: string
+}
 
 interface EdgeLagDrawerProps {
   isVisible: boolean
