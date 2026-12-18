@@ -21,7 +21,10 @@ describe('EdgeDetails', () => {
     expect(await screen.findByText('WAN-LAG-02')).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('tab', { name: 'Management' }))
-    expect(screen.getByText('Coming Soon...')).toBeInTheDocument()
+    expect(screen.getByText('Airtime Utilization 2.4 GHz')).toBeInTheDocument()
+    expect(
+      screen.getByText('Top APs by Airtime Utilization')
+    ).toBeInTheDocument()
   })
 
   it('shows 404 result when edge is not found', async () => {
