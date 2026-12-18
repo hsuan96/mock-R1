@@ -3,7 +3,6 @@ import { MemoryRouter, Route } from 'react-router-dom'
 import { EdgeRoutePath } from '../../../Edge/routes'
 import { renderWithStore } from '../../../test-utils/renderWithStore'
 import { EdgeDetailsPage } from './index'
-import { EdgeDetailsRoutes } from './routes'
 
 describe('EdgeDetailsPage', () => {
   it('loads edge data via edgeApi and renders OverviewTab', async () => {
@@ -29,7 +28,7 @@ describe('EdgeDetailsPage', () => {
     expect(await screen.findByText('WAN-LAG-02')).toBeInTheDocument()
   })
 
-  it('shows Coming Soon... when switching to Management tab', async () => {
+  it('renders ManagementTab when switching to Management tab', async () => {
     renderWithStore(
       <MemoryRouter initialEntries={['/edges/edge-001/details/overview']}>
         <Route
@@ -45,7 +44,10 @@ describe('EdgeDetailsPage', () => {
     ).toBeInTheDocument()
 
     fireEvent.click(screen.getByRole('tab', { name: 'Management' }))
-    expect(screen.getByText('Coming Soon...')).toBeInTheDocument()
+    expect(screen.getByText('Airtime Utilization 2.4 GHz')).toBeInTheDocument()
+    expect(
+      screen.getByText('Top APs by Airtime Utilization')
+    ).toBeInTheDocument()
   })
 
   it('shows 404 result when edge is not found', async () => {
@@ -82,12 +84,13 @@ describe('EdgeDetailsPage', () => {
     )
   })
 
-  it('redirects /details without tabName to overview tab via EdgeDetailsRoutes', async () => {
+  it('redirects /details without tabName to overview tab via EdgeDetailsPage', async () => {
     renderWithStore(
       <MemoryRouter initialEntries={['/edges/edge-001/details']}>
         <Route
+          exact
           path={[EdgeRoutePath.DETAILS, EdgeRoutePath.DETAILS_TAB]}
-          component={EdgeDetailsRoutes}
+          component={EdgeDetailsPage}
         />
       </MemoryRouter>
     )

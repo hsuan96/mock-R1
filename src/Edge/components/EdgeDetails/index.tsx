@@ -11,6 +11,7 @@ import { EdgeStatus } from '../../types'
 import { HeaderRow, StatusBadge, TitleGroup } from './components'
 import { EdgeDetailTabKey } from './constants'
 import { EdgeDetailProvider, useEdgeDetailContext } from './EdgeDetailContext'
+import { ManagementTab } from './ManagementTab'
 import { OverviewTab } from './OverviewTab'
 
 const { TabPane } = Tabs
@@ -35,20 +36,13 @@ const moreActionsMenu = (
   </Menu>
 )
 
-function EdgeDetailsContent() {
+interface EdgeDetailsContentProps {
+  activeTab: EdgeDetailTabKey
+}
+
+function EdgeDetailsContent({ activeTab }: EdgeDetailsContentProps) {
   const history = useHistory()
-  const { tabName } = useParams<EdgeDetailsRouteParams>()
   const edge = useEdgeDetailContext()
-
-  const isValidTab = VALID_TABS.includes(tabName as EdgeDetailTabKey)
-
-  if (!tabName || !isValidTab) {
-    return (
-      <Redirect
-        to={getEdgeDetailsPath(edge.edgeId, EdgeDetailTabKey.OVERVIEW)}
-      />
-    )
-  }
 
   const handleTabChange = (nextTab: string) => {
     history.push(getEdgeDetailsPath(edge.edgeId, nextTab))
@@ -70,15 +64,12 @@ function EdgeDetailsContent() {
         </Space>
       </HeaderRow>
 
-      <OrangeTabs
-        activeKey={tabName as EdgeDetailTabKey}
-        onChange={handleTabChange}
-      >
+      <OrangeTabs activeKey={activeTab} onChange={handleTabChange}>
         <TabPane tab="Overview" key={EdgeDetailTabKey.OVERVIEW}>
           <OverviewTab />
         </TabPane>
         <TabPane tab="Management" key={EdgeDetailTabKey.MANAGEMENT}>
-          <ComingSoon padding="48px 0" />
+          <ManagementTab />
         </TabPane>
         <TabPane tab="Configuration" key={EdgeDetailTabKey.CONFIGURATION}>
           <ComingSoon padding="48px 0" />
@@ -89,11 +80,18 @@ function EdgeDetailsContent() {
 }
 
 export function EdgeDetails() {
-  const { edgeId } = useParams<EdgeDetailsRouteParams>()
+  const { edgeId, tabName } = useParams<EdgeDetailsRouteParams>()
+  const isValidTab = VALID_TABS.includes(tabName as EdgeDetailTabKey)
+
+  if (!tabName || !isValidTab) {
+    return (
+      <Redirect to={getEdgeDetailsPath(edgeId, EdgeDetailTabKey.OVERVIEW)} />
+    )
+  }
 
   return (
     <EdgeDetailProvider edgeId={edgeId}>
-      <EdgeDetailsContent />
+      <EdgeDetailsContent activeTab={tabName as EdgeDetailTabKey} />
     </EdgeDetailProvider>
   )
 }
